@@ -2,7 +2,7 @@
 
 **Maintainer**: `Mahesh7780` (`mahesh7780376316@gmail.com`)  
 **Repository**: `https://github.com/Mahesh7780/GGSMails`  
-**Public Website Folder**: `website/` (`https://ggsmails.pages.dev`)  
+**Public Website Folder**: `website/` (`https://ggsmails.mahesh7780376316.workers.dev`)  
 **Windows Installer**: `release/GGSMails_0.7.0_x64-setup.exe` (`installMode: "currentUser"`, NSIS x64)
 
 ---
@@ -126,5 +126,5 @@ GGSMails is a **local-first Windows desktop email and recruitment management cli
   cargo test --manifest-path src-tauri\Cargo.toml --no-default-features backup::tables
   ```
 - **Build Production Windows NSIS Installer**:
-  Set `EMAILOPS_GMAIL_CLIENT_ID`, `EMAILOPS_GMAIL_CLIENT_SECRET`, `GGSMAILS_SITE_URL=https://ggsmails.pages.dev`, `GGSMAILS_GITHUB_REPO=Mahesh7780/GGSMails` (`.env.production` already configures `VITE_SITE_URL` and `VITE_GITHUB_REPO` for Vite), then run `npm run tauri build -- --bundles nsis` or trigger `.github/workflows/distribute-windows.yml`.
+  Set `EMAILOPS_GMAIL_CLIENT_ID`, `EMAILOPS_GMAIL_CLIENT_SECRET`, `GGSMAILS_SITE_URL=https://ggsmails.mahesh7780376316.workers.dev`, `GGSMAILS_GITHUB_REPO=Mahesh7780/GGSMails` (`.env.production` already configures `VITE_SITE_URL` and `VITE_GITHUB_REPO` for Vite), then run `npm run tauri build -- --bundles nsis` or trigger `.github/workflows/distribute-windows.yml`.
 - **Deploy Public Site on Cloudflare Pages**: Point Cloudflare Pages build output directory to `website` (build command blank, branch `main`). See [GOOGLE_OAUTH_AND_CLOUDFLARE_SETUP.md](docs/GOOGLE_OAUTH_AND_CLOUDFLARE_SETUP.md) for Google OAuth test-user vs verification rules with `*.pages.dev`.

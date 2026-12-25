@@ -8,9 +8,9 @@ on:
         required: true
         type: string
       site_url:
-        description: "Public HTTPS site URL (e.g. https://ggsmails.pages.dev)"
+        description: "Public HTTPS site URL (e.g. https://ggsmails.mahesh7780376316.workers.dev)"
         required: false
-        default: "https://ggsmails.pages.dev"
+        default: "https://ggsmails.mahesh7780376316.workers.dev"
         type: string
 
 permissions:

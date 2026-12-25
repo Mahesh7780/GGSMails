@@ -3,7 +3,7 @@
 **GGSMails (`v0.7.0`)** is a local-first Windows desktop email and AI-powered recruitment management application designed around a familiar Gmail Desktop interface.
 
 - **Repository**: [https://github.com/Mahesh7780/GGSMails](https://github.com/Mahesh7780/GGSMails)
-- **Website (Cloudflare Pages)**: [https://ggsmails.pages.dev](https://ggsmails.pages.dev)
+- **Website (Cloudflare)**: [https://ggsmails.mahesh7780376316.workers.dev](https://ggsmails.mahesh7780376316.workers.dev)
 - **Releases**: [https://github.com/Mahesh7780/GGSMails/releases/latest](https://github.com/Mahesh7780/GGSMails/releases/latest)
 - **Maintainer**: Mahesh7780 (`mahesh7780376316@gmail.com`)
 
