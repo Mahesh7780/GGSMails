@@ -1,0 +1,807 @@
+{
+  "_doc": "Feature manifest for verify_all.py. Each feature lists how its tests are recognised per layer: `rust` = test-path prefixes (module::submodule; the longest matching prefix across features wins, as for `vitest`), `vitest` = file-path prefixes, `e2e` = sweep feature names or `Feature/step` regexes, `oracle` = tagboard_check kinds, `evals` = case-id regexes, `contract` = rust/vitest name regexes (vitest: matched against the file path; `src/lib/apiContract/<feature>.api.test.ts` holds each feature's api.ts ↔ Rust command contract) that count as contract tests instead of unit tests. `integration_names` = keywords looked up in an integration test's name, first feature in file order wins. `paths` = path prefixes of files that are neither a Rust module nor under `src/`, such as a feature's doc. Top-level `transversal.paths` = path prefixes every feature shares, listed with the reason, so that \"sin mapear\" only ever means a file nobody has placed yet. Unmatched tests land in `Transversal`.",
+  "types": [
+    "unit",
+    "integration",
+    "contract",
+    "e2e",
+    "ui",
+    "oracle",
+    "eval",
+    "doc",
+    "static",
+    "perf"
+  ],
+  "features": [
+    {
+      "id": "eo-docs",
+      "name": "EO Docs",
+      "rust": [
+        "services::shared_docs",
+        "db::shared_docs",
+        "commands::shared_docs"
+      ],
+      "vitest": [
+        "src/components/Documents",
+        "src/lib/docSchema",
+        "src/lib/docDrag",
+        "src/lib/docFolders",
+        "src/lib/docPdf",
+        "src/lib/eoDocAttachment",
+        "src/lib/officeImport",
+        "src/lib/sharedDocOrigin",
+        "src/lib/sheetConflicts",
+        "src/lib/sheetFilter",
+        "src/lib/sheetFormula",
+        "src/lib/sheetModel",
+        "src/stores/sharedDocsStore",
+        "src/hooks/useSharedYDoc",
+        "src/lib/apiContract/sharedDocs.api.test"
+      ],
+      "e2e": [
+        "EO Docs"
+      ],
+      "paths": [
+        "docs/EO-DOCS.md"
+      ],
+      "integration_names": [
+        "shared_doc"
+      ]
+    },
+    {
+      "id": "organizar",
+      "name": "Archivar, destacar, posponer y selección",
+      "rust": [
+        "services::emails::thread_actions",
+        "services::emails::snooze",
+        "db::emails::snoozes",
+        "db::emails::mailbox_state",
+        "commands::emails"
+      ],
+      "vitest": [
+        "src/stores/selectionStore",
+        "src/lib/bulkActions",
+        "src/lib/pendingActions",
+        "src/lib/snooze",
+        "src/components/Inbox/BulkToolbar",
+        "src/components/Inbox/SnoozePicker",
+        "src/components/Inbox/SnoozeBadge",
+        "src/components/Inbox/EmailRow.star",
+        "src/components/Inbox/EmailRow.selection",
+        "src/stores/emailStore.threadActions",
+        "src/stores/emailStore.snooze",
+        "src/components/common/MailIcons",
+        "src/components/common/ToastHost",
+        "src/lib/autoAdvance",
+        "src/stores/autoAdvanceStore",
+        "src/components/Settings/AutoAdvanceSetting",
+        "src/components/EmailView/JunkBanner.autoAdvance"
+      ],
+      "e2e": [
+        "Organizar",
+        "Vistas/Starred",
+        "Vistas/Archive",
+        "Vistas/Snoozed"
+      ],
+      "integration_names": [
+        "thread_action",
+        "archive",
+        "starred",
+        "_star_",
+        "snooze",
+        "bulk"
+      ]
+    },
+    {
+      "id": "envio",
+      "name": "Deshacer envío y envío programado",
+      "rust": [
+        "services::outbox",
+        "db::outbox",
+        "models::outbox",
+        "commands::outbox"
+      ],
+      "vitest": [
+        "src/stores/outboxStore",
+        "src/lib/outbox",
+        "src/components/ScheduledView",
+        "src/components/shared/SendSplitButton",
+        "src/components/Settings/UndoSendSetting"
+      ],
+      "e2e": [
+        "Envío",
+        "Vistas/Scheduled"
+      ],
+      "integration_names": [
+        "outbox",
+        "schedul",
+        "undo_send"
+      ]
+    },
+    {
+      "id": "firmas",
+      "name": "Firmas",
+      "rust": [
+        "services::signatures",
+        "db::signatures"
+      ],
+      "vitest": [
+        "src/lib/signature",
+        "src/stores/signatureStore",
+        "src/hooks/useComposerSignature",
+        "src/components/Settings/SignaturesSettings",
+        "src/components/EmailView/ReplyCompose.signature",
+        "src/lib/signatureImage"
+      ],
+      "e2e": [
+        "Firmas"
+      ],
+      "integration_names": [
+        "signature"
+      ]
+    },
+    {
+      "id": "atajos",
+      "name": "Atajos de teclado",
+      "rust": [],
+      "vitest": [
+        "src/lib/shortcuts",
+        "src/lib/shortcutPlan",
+        "src/stores/shortcutStore",
+        "src/components/common/ShortcutHelpModal",
+        "src/hooks/useGlobalShortcuts",
+        "src/hooks/useComposerSendKey",
+        "src/components/Settings/KeyboardShortcutsSetting",
+        "src/components/Inbox/Inbox.shortcuts",
+        "src/components/EmailView/EmailView.shortcuts",
+        "src/components/EmailView/ReplyCompose.sendShortcut",
+        "src/stores/overlayStore",
+        "src/components/EmailView/EmailView.tooltips",
+        "src/components/common/Modal"
+      ],
+      "e2e": [
+        "Atajos"
+      ],
+      "integration_names": []
+    },
+    {
+      "id": "remitentes",
+      "name": "Remitentes: baja y bloqueo",
+      "rust": [
+        "services::unsubscribe",
+        "services::sender_controls",
+        "db::sender_controls",
+        "commands::sender_controls",
+        "services::emails::spam"
+      ],
+      "vitest": [
+        "src/stores/senderStore",
+        "src/components/shared/SenderDialogs",
+        "src/components/EmailView/SenderControls",
+        "src/components/Settings/BlockedSendersSettings"
+      ],
+      "e2e": [
+        "Remitentes"
+      ],
+      "integration_names": [
+        "blocked_sender",
+        "unsubscribe",
+        "block_sender"
+      ]
+    },
+    {
+      "id": "notificaciones",
+      "name": "Notificaciones de correo nuevo",
+      "rust": [
+        "services::mail_notifications",
+        "services::notifier"
+      ],
+      "vitest": [
+        "src/components/Settings/NotificationsSettings"
+      ],
+      "e2e": [
+        "Notificaciones"
+      ],
+      "integration_names": [
+        "notifies",
+        "notification"
+      ]
+    },
+    {
+      "id": "cuentas-sync",
+      "name": "Cuentas y sincronización",
+      "rust": [
+        "services::accounts",
+        "services::sync_scheduler",
+        "sync::gmail",
+        "sync::imap",
+        "sync::imap_search",
+        "sync::outlook",
+        "sync::outlook_payload",
+        "sync::provider",
+        "sync::folder_plan",
+        "sync::header_capture",
+        "sync::http_retry",
+        "sync::oauth",
+        "sync::mock",
+        "sync::mime_builder",
+        "services::keychain",
+        "services::secrets_vault",
+        "services::password",
+        "services::emails::sync",
+        "services::emails::mailbox_state",
+        "commands::system",
+        "util::instance_lock",
+        "db::folders",
+        "services::sync_error_dedup",
+        "sync",
+        "db::accounts",
+        "commands::accounts",
+        "util::panic_guard"
+      ],
+      "vitest": [
+        "src/stores/accountStore",
+        "src/components/Onboarding",
+        "src/components/Sidebar",
+        "src/lib/accountSettings",
+        "src/components/AddImapAccountModal",
+        "src/components/shared/AccountScopeChip",
+        "src/stores/folderStore",
+        "src/stores/connectivityStore",
+        "src/lib/apiContract/cuentas.api.test",
+        "src/lib/providerNames"
+      ],
+      "e2e": [
+        "Cuentas"
+      ],
+      "integration_names": [
+        "sync",
+        "account",
+        "imap",
+        "gmail",
+        "outlook",
+        "backfill",
+        "watermark",
+        "role_folders"
+      ]
+    },
+    {
+      "id": "inbox",
+      "name": "Inbox y lectura",
+      "rust": [
+        "db::emails",
+        "services::emails",
+        "services::thread_clean",
+        "services::search",
+        "util::html",
+        "services::email_company",
+        "db::trusted_senders",
+        "util::email_addr"
+      ],
+      "vitest": [
+        "src/components/Inbox",
+        "src/components/EmailView",
+        "src/stores/emailStore",
+        "src/lib/mailboxTitle",
+        "src/lib/inbox",
+        "src/lib/threadOrder",
+        "src/components/shared/EmailHtmlFrame",
+        "src/lib/columnResize",
+        "src/components/shared/ColumnResizeHandle",
+        "src/hooks/useColumnSpace",
+        "src/lib/emailFormatting",
+        "src/lib/threadSearch",
+        "src/lib/threadCollapse",
+        "src/lib/conversationView",
+        "src/stores/conversationViewStore",
+        "src/components/Settings/ConversationViewSetting",
+        "src/lib/scrollRestore",
+        "src/lib/matchScroll",
+        "src/lib/rowMeasure",
+        "src/lib/emailDrag",
+        "src/lib/categories",
+        "src/lib/viewNavigation",
+        "src/components/shared/EmailPreviewById",
+        "src/lib/apiContract/inbox.api.test",
+        "src/components/shared/ExternalLinkDialog"
+      ],
+      "e2e": [
+        "Inbox",
+        "Vistas/Sent",
+        "Vistas/Spam",
+        "Vistas/Deleted",
+        "Vistas/Attachments"
+      ],
+      "integration_names": [
+        "thread",
+        "email",
+        "search",
+        "filtered",
+        "mailbox",
+        "mark_as_read",
+        "redownload"
+      ]
+    },
+    {
+      "id": "busqueda",
+      "name": "Búsqueda",
+      "rust": [
+        "db::emails::search",
+        "services::retrieval",
+        "services::embeddings",
+        "db::embeddings",
+        "services::agent_search",
+        "services::search",
+        "services::list",
+        "commands::search"
+      ],
+      "vitest": [
+        "src/components/Inbox/InboxSearchBox",
+        "src/lib/searchQuery",
+        "src/components/Search",
+        "src/lib/apiContract/busqueda.api.test",
+        "src/lib/filterQuery",
+        "src/lib/listPaging",
+        "src/components/Sidebar/SmartFilters"
+      ],
+      "paths": [
+        "src-tauri/examples/search_test.rs"
+      ],
+      "e2e": [
+        "Búsqueda"
+      ],
+      "evals": [
+        "agent_search",
+        "retrieval_"
+      ],
+      "integration_names": [
+        "retrieval",
+        "embedding",
+        "semantic"
+      ]
+    },
+    {
+      "id": "compose",
+      "name": "Redacción y borradores",
+      "rust": [
+        "db::drafts",
+        "commands::drafts",
+        "sync::draft_plan",
+        "services::drafts",
+        "services::translation",
+        "db::accounts::sent_count_tests"
+      ],
+      "vitest": [
+        "src/lib/composeDraft",
+        "src/lib/composeHtml",
+        "src/lib/composeRecipients",
+        "src/lib/draftOpen",
+        "src/lib/forward",
+        "src/components/DraftsView",
+        "src/components/ComposeModal",
+        "src/components/shared/RichTextEditor",
+        "src/components/shared/TranslateComposeControl",
+        "src/components/EmailView/ComposeTabView",
+        "src/lib/composeEditorExtensions",
+        "src/lib/pastedColors",
+        "src/lib/draftRequest",
+        "src/lib/sendWarnings",
+        "src/stores/translationStore",
+        "src/lib/apiContract/compose.api.test",
+        "src/components/composerStrings",
+        "src/lib/composeSender",
+        "src/hooks/useSenderOptions",
+        "src/components/Settings/DefaultSenderSetting"
+      ],
+      "e2e": [
+        "Compose",
+        "Vistas/Drafts"
+      ],
+      "evals": [
+        "draft",
+        "translate"
+      ],
+      "integration_names": [
+        "draft",
+        "reply",
+        "send",
+        "sent_copy"
+      ]
+    },
+    {
+      "id": "skills",
+      "name": "Skills del chat",
+      "rust": [
+        "services::skills",
+        "commands::skills",
+        "services::chat::tools::load_skill",
+        "evals::skill_fixtures"
+      ],
+      "vitest": [
+        "src/components/Skills",
+        "src/components/Settings/SkillsSettings",
+        "src/components/Chat/ChatInput.slash",
+        "src/lib/slashSkills",
+        "src/lib/apiContract/skills.api.test"
+      ],
+      "e2e": [
+        "Skills"
+      ],
+      "evals": [
+        "skill_"
+      ],
+      "integration_names": [
+        "skill"
+      ]
+    },
+    {
+      "id": "chat",
+      "name": "Chat con el buzón",
+      "rust": [
+        "services::chat",
+        "services::prompts",
+        "services::memory",
+        "db::memory",
+        "db::chat",
+        "commands::chat",
+        "services::forms",
+        "services::help_docs",
+        "db::help_docs",
+        "services::thread_reader",
+        "db::emails::chat_starters",
+        "commands::memory"
+      ],
+      "vitest": [
+        "src/components/Chat",
+        "src/lib/chatContext",
+        "src/lib/chatDraft",
+        "src/stores/draftContextStore",
+        "src/lib/chatPanelLayout",
+        "src/lib/chatToolEffects",
+        "src/stores/chatStore",
+        "src/lib/reasoning",
+        "src/stores/formFillStore",
+        "src/stores/viewContextStore",
+        "src/lib/helpLinks",
+        "src/lib/traceFlow",
+        "src/lib/researchFilter",
+        "src/lib/researchTime",
+        "src/lib/apiContract/chat.api.test",
+        "src/components/Memory"
+      ],
+      "e2e": [
+        "Chat",
+        "Vistas/Memory",
+        "Chat/Formularios"
+      ],
+      "evals": [
+        "demo_",
+        "memory_",
+        "thread_",
+        "starter_",
+        "draft_"
+      ],
+      "integration_names": [
+        "chat",
+        "turn",
+        "planner"
+      ]
+    },
+    {
+      "id": "ia-proveedores",
+      "name": "IA: proveedores y modelos",
+      "rust": [
+        "ai",
+        "services::ai",
+        "services::ai_server",
+        "services::ai_activity",
+        "commands::ai_models",
+        "commands::ai_config",
+        "db::ai_processing_cutoff_tests",
+        "util::fs_link"
+      ],
+      "vitest": [
+        "src/components/Settings/AiSettings",
+        "src/components/Onboarding/StepAi",
+        "src/components/LogPanel",
+        "src/components/shared/AiWorkInProgressDialog",
+        "src/lib/aiProviderWork",
+        "src/lib/backgroundActivity",
+        "src/stores/aiStore",
+        "src/lib/apiContract/ia.api.test"
+      ],
+      "e2e": [
+        "IA"
+      ],
+      "integration_names": [
+        "ai_provider",
+        "ai_work",
+        "openrouter"
+      ]
+    },
+    {
+      "id": "tagboard",
+      "name": "Tag Board y clasificación",
+      "rust": [
+        "db::tags",
+        "services::filters",
+        "services::tag_priority",
+        "services::classification",
+        "db::filters",
+        "commands::filters",
+        "commands::classification"
+      ],
+      "vitest": [
+        "src/lib/tagBoard",
+        "src/components/TagBoard",
+        "src/lib/colors",
+        "src/stores/tagStore",
+        "src/stores/filterStore",
+        "src/components/common/TagChips",
+        "src/lib/apiContract/tagboard.api.test"
+      ],
+      "e2e": [
+        "Tag Board",
+        "Vistas/Tag Board"
+      ],
+      "oracle": true,
+      "evals": [
+        "classification"
+      ],
+      "integration_names": [
+        "tag",
+        "classif",
+        "filter"
+      ]
+    },
+    {
+      "id": "junk",
+      "name": "Correo no deseado",
+      "rust": [
+        "services::junk",
+        "db::junk",
+        "db::exclude_junk_sql_tests",
+        "commands::junk"
+      ],
+      "vitest": [
+        "src/stores/junkStore",
+        "src/components/Settings/JunkSettings",
+        "src/components/Inbox/hideJunkLabel",
+        "src/lib/apiContract/junk.api.test"
+      ],
+      "e2e": [
+        "Junk"
+      ],
+      "evals": [
+        "junk"
+      ],
+      "integration_names": [
+        "junk"
+      ]
+    },
+    {
+      "id": "calendario",
+      "name": "Calendario",
+      "rust": [
+        "services::calendar",
+        "db::calendar",
+        "db::calendars",
+        "sync::gmail_calendar",
+        "sync::outlook_calendar",
+        "sync::calendar_provider",
+        "sync::ics_feed_calendar",
+        "commands::calendar",
+        "db::calendar_feeds"
+      ],
+      "vitest": [
+        "src/components/Calendar",
+        "src/lib/calendar",
+        "src/stores/calendarIntegrationStore",
+        "src/lib/apiContract/calendario.api.test",
+        "src/hooks/useCalendar",
+        "src/components/RightDock",
+        "src/lib/rightDockLayout"
+      ],
+      "e2e": [
+        "Vistas/Calendar",
+        "Calendario"
+      ],
+      "evals": [
+        "^cal"
+      ],
+      "integration_names": [
+        "calendar",
+        "invite"
+      ]
+    },
+    {
+      "id": "lenses-tasks",
+      "name": "Lenses, tareas y adjuntos",
+      "rust": [
+        "services::lenses",
+        "db::lenses",
+        "services::tasks",
+        "db::tasks",
+        "services::attachments",
+        "db::attachments",
+        "services::attachment_suggestions",
+        "services::attachment_safety",
+        "commands::lenses",
+        "commands::attachments"
+      ],
+      "vitest": [
+        "src/components/Lenses",
+        "src/lib/lens",
+        "src/stores/lensStore",
+        "src/components/Tasks",
+        "src/components/Attachments",
+        "src/stores/attachmentStore",
+        "src/hooks/useAttachments",
+        "src/hooks/useRuleApplyEvents",
+        "src/hooks/useOpenAttachment",
+        "src/components/shared/DangerousAttachmentDialog",
+        "src/components/EmailView/AttachmentTabView",
+        "src/components/EmailView/EmailAttachments",
+        "src/lib/mimeType",
+        "src/lib/apiContract/lenses.api.test",
+        "src/lib/download"
+      ],
+      "e2e": [
+        "Vistas/Tasks",
+        "Vistas/Lenses",
+        "Adjuntos"
+      ],
+      "evals": [
+        "lens",
+        "task",
+        "invoice"
+      ],
+      "integration_names": [
+        "lens",
+        "attachment",
+        "download"
+      ]
+    },
+    {
+      "id": "contactos-dashboard",
+      "name": "Contactos y Dashboard",
+      "rust": [
+        "services::contacts",
+        "commands::contacts",
+        "db::contacts",
+        "services::task_queue",
+        "runtime::spawn",
+        "runtime::ctx",
+        "services::dashboard",
+        "commands::dashboard",
+        "services::storage_stats",
+        "services::background_tasks",
+        "db::backup_tests",
+        "runtime::core"
+      ],
+      "vitest": [
+        "src/components/Dashboard",
+        "src/components/Contacts",
+        "src/lib/apiContract/contactos.api.test"
+      ],
+      "e2e": [
+        "Vistas/Contacts",
+        "Vistas/Dashboard",
+        "Contactos",
+        "Dashboard"
+      ],
+      "integration_names": [
+        "dispatcher",
+        "contacts",
+        "queue"
+      ]
+    },
+    {
+      "id": "ajustes",
+      "name": "Ajustes, idioma y actualizaciones",
+      "rust": [
+        "commands::preferences",
+        "services::i18n",
+        "services::updates",
+        "util::startup_dialog",
+        "util::system",
+        "db::feature_flag_tests",
+        "db::ai_enabled_tests",
+        "services::clock",
+        "services::events",
+        "services::logger",
+        "commands::security",
+        "services::data_move",
+        "commands::data_location",
+        "util::data_location",
+        "services::backup",
+        "commands::backup"
+      ],
+      "vitest": [
+        "src/components/Settings",
+        "src/i18n",
+        "src/hooks",
+        "src/lib/appUpdate",
+        "src/stores/updateStore",
+        "src/components/common/ToastHost",
+        "src/components/ErrorBanner",
+        "src/lib/intl",
+        "src/components/shared/LanguageSelect",
+        "src/stores/featureToggleStore",
+        "src/lib/privacyPolicy",
+        "src/lib/version",
+        "src/lib/apiContract/ajustes.api.test",
+        "src/lib/theme",
+        "src/lib/sidebarDensity",
+        "src/components/DataLocation",
+        "src/components/LockGate",
+        "src/components/LockScreen",
+        "src/lib/localeDates"
+      ],
+      "e2e": [
+        "Ajustes"
+      ],
+      "integration_names": [
+        "preference"
+      ]
+    },
+    {
+      "id": "cli",
+      "name": "CLI y agentes",
+      "rust": [
+        "cli",
+        "evals",
+        "webdriver",
+        "util::private_eval_db"
+      ],
+      "vitest": [],
+      "e2e": [],
+      "integration_names": [
+        "cli"
+      ],
+      "contract_note": "el envelope --json se comprueba en la capa contract"
+    }
+  ],
+  "transversal": {
+    "_doc": "Path prefixes of files that belong to every feature: the app shell, the shared types, the single integration test file (its tests are attributed one by one through integration_names), the Tauri config, the frontend API module, the project logs, the user docs (checked by `make docs-check`, not here) and the verification tooling itself. A change here is reviewed through the feature it serves.",
+    "paths": [
+      ".claude/skills/",
+      "CHANGELOG.md",
+      "docs/DECISIONS.md",
+      "docs/IMPLEMENTATION-GAPS.md",
+      "docs/cli.md",
+      "docs/site/",
+      "tests/e2e/TEST_PLAN.md",
+      "src/lib/api.ts",
+      "scripts/generate_demo_db.py",
+      "scripts/test_generate_demo_db.py",
+      "src-tauri/src/lib.rs",
+      "src-tauri/tauri.conf.json",
+      "src-tauri/tests/integration.rs",
+      "src/App.tsx",
+      "src/types/index.ts"
+    ]
+  },
+  "contract": {
+    "rust": [
+      "schema_parity",
+      "envelope",
+      "serializ",
+      "round_trip",
+      "roundtrip",
+      "parity",
+      "contract",
+      "json"
+    ],
+    "vitest": [
+      "i18n.parity",
+      "nativeNames",
+      "api.test"
+    ]
+  },
+  "budgets": {
+    "launch_s": 120,
+    "chat_answer_s": 60,
+    "eval_case_s": 90
+  }
+}

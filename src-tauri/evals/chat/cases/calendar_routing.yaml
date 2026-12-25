@@ -1,0 +1,69 @@
+# Calendar questions must reach the tool loop.
+#
+# `RagFirst` is strictly sources-only — it exposes no tool definitions at all
+# (see `turn.rs`, "RagFirst is strictly sources-only"). So a calendar question
+# routed to RAG can only be answered from retrieved email chunks, and
+# `list_calendar_events` is unreachable. The model then correctly refuses
+# ("no puedo acceder a los resultados de ninguna tool"), which reads to the
+# user as the calendar integration being broken.
+#
+# `TOOLS_FIRST_KEYWORDS` in `services/chat/routing.rs` had no calendar or
+# meeting vocabulary in either language, so calendar questions only reached the
+# tool loop by accident — when the phrasing happened to carry an unrelated
+# keyword ("¿qué tengo hoy?", "reuniones de marzo"). "cuál es la siguiente
+# reunión en mi calendario" carries none, and could never work.
+#
+# `routing.rs`'s unit tests already lock the keyword matching. What these cases
+# add is the same decision end to end, through a real turn against a real
+# corpus — the layer where a prompt or model change could still send a calendar
+# question down the retrieval path.
+#
+# WHAT THESE ASSERT
+# The tool call and the answer, not the route: since 2026-09-14 the route is a
+# retrieval hint and every turn carries the calendar tool (docs/DECISIONS.md),
+# so pinning `tools_first` would test the keyword router, not the capability.
+#
+# WHY THESE RUN AGAINST THE GMAIL DEMO ACCOUNT
+# `list_calendar_events` is only offered to Gmail/Outlook accounts with the
+# calendar integration enabled (`ListCalendarEventsTool::is_available`). The
+# demo persona's mail accounts are IMAP, so `scripts/generate_demo_db.py` adds a
+# credential-less Gmail account (`demo-acct-calendar`) that owns the demo
+# calendar `demo-cal-work` with six events anchored to "now": `ensure_demo_db.sh`
+# re-anchors them before every `make cli-*` / `make demo` run, so tomorrow 10:00
+# is always "Sprint 6 planning — Faro Logistics" however old the DB is. These
+# cases assert the route, the tool call and the golden answer end to end.
+
+- id: calendar_next_meeting_es
+  question: "cual es la siguiente reunión en mi calendario?"
+  account: "ulises.emailopslabs@gmail.com"
+  category: calendar
+  tier: smoke
+  # The pre-fix reply explained it could not call the tool and named it inline.
+  # A leaked internal tool name in user-facing prose is a recurring failure in
+  # this codebase (see thread_bound.yaml, which guards the same shape for
+  # `generate_email_draft`), so assert it never surfaces.
+  expected_answer_not_contains:
+    - "list_calendar_events"
+    - "no puedo acceder"
+  expected_output: "La próxima reunión es «Sprint 6 planning — Faro Logistics», mañana a las 10:00 (una hora, por Google Meet, con Marisol Vega). Le sigue ese mismo día a las 16:30 la revisión del PR #131 de Proton Bridge."
+  expected_tools_called: ["list_calendar_events"]
+  expected_answer_contains: ["Sprint 6"]
+  metrics:
+    - answer_relevancy
+    - faithfulness
+
+# English counterpart: the keyword list is bilingual, and a regression that
+# only restored one language would otherwise pass.
+- id: calendar_next_meeting_en
+  question: "what is my next meeting?"
+  account: "ulises.emailopslabs@gmail.com"
+  category: calendar
+  tier: smoke
+  expected_answer_not_contains:
+    - "list_calendar_events"
+  expected_output: "The next meeting is “Sprint 6 planning — Faro Logistics”, tomorrow at 10:00 (one hour, Google Meet, with Marisol Vega). Later that day at 16:30 there is the Proton Bridge PR #131 review."
+  expected_tools_called: ["list_calendar_events"]
+  expected_answer_contains: ["Sprint 6"]
+  metrics:
+    - answer_relevancy
+    - faithfulness

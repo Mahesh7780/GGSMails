@@ -1,0 +1,893 @@
+name: Release
+
+# Linux + Windows (Vulkan) + Windows (CUDA). macOS is deliberately NOT built here — it's signed and
+# notarized locally via `make build-mac` and uploaded by hand (the `release`
+# skill drives that flow end to end), and that's a permanent choice, not a
+# stopgap: keeping macOS out of this workflow means the Apple signing and
+# notarization secrets never touch a CI job. Windows IS signed here, under
+# the same rule in another form: only two dedicated jobs that never build can
+# read the Certum credentials (see the Windows section below).
+# `workflow_dispatch` takes an explicit `tag_name`
+# so it can be triggered from any ref (e.g. `main` right after pushing a tag)
+# and still reliably attach its artifacts to that tag's release — including a
+# release the `release` skill already created for the macOS DMG.
+#
+# Set `dry_run: true` to build/verify/smoke-test without touching the public
+# releases page at all — the installers land as a downloadable workflow
+# artifact instead. Use this to validate a change to this workflow or the
+# build scripts before it's ever tied to a real release tag.
+on:
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "Ref to build: a release tag (e.g. v0.6.5) for a real release, or any branch/tag when dry_run is checked."
+        required: true
+        type: string
+      dry_run:
+        description: "Build, verify, and smoke-test only — never create/update the GitHub Release. Artifacts are uploaded as a workflow artifact instead so they can still be inspected."
+        required: false
+        type: boolean
+        default: false
+      targets:
+        description: "Which installers to build. `all` is what a release ships; a single target is for a dry-run beta build (the other legs are skipped)."
+        required: false
+        type: choice
+        default: all
+        options:
+          - all
+          - windows-vulkan
+          - windows-cuda
+          - linux
+  # push:
+  #   tags:
+  #     - 'v[0-9]+.[0-9]+.[0-9]+'
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+# Read-only by default. Only the jobs that attach files to the draft release
+# (linux-sign, windows-publish) get `contents: write`, and neither runs
+# `npm ci` or a cargo build: a compromised build dependency must not get a
+# token that can move tags or replace the assets of any release.
+permissions:
+  contents: read
+
+# Every checkout below takes the commit `resolve` found, never
+# `inputs.tag_name` by name, and none persists the token. The signing jobs
+# start only after an owner approval, possibly hours after the build, and a
+# ref looked up again at that point could name another commit, whose in-repo
+# signing scripts would then run with the signing secrets.
+#
+# Every rust-cache step saves only on a real release (`save-if`): a dry run of
+# an arbitrary ref restores the release caches but cannot seed what a signed
+# release builds from.
+jobs:
+  resolve:
+    name: Resolve commit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.tag_name }}
+          persist-credentials: false
+
+      - id: sha
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  # Linux. The packages themselves are not signed (conventionally they are
+  # not); linux-sign publishes GPG-signed checksums for them instead.
+  #
+  # Asset names match `scripts/dist_platform.sh`, which mirrors `dist-mac`'s
+  # convention so every platform has a permanent latest-download URL:
+  #   .../releases/latest/download/EmailOps-linux.AppImage
+  release:
+    name: Release (${{ matrix.platform }} ${{ matrix.bundle }})
+    needs: resolve
+    if: ${{ inputs.targets == 'all' || inputs.targets == 'linux' }}
+    # The .deb is pinned to 22.04, NOT ubuntu-latest. glibc is only backward
+    # compatible: a binary built against glibc 2.35 runs on 2.39, but not
+    # the reverse — so the runner image sets the *minimum* glibc a user
+    # needs, and `ubuntu-latest` silently raises that floor whenever
+    # GitHub rolls the image. It rolled to 24.04 (glibc 2.39), which made
+    # the .deb and .AppImage refuse to start on Ubuntu 22.04 with
+    # "version `GLIBC_2.38' not found" — a release regression with no
+    # accompanying code change. 22.04 is the oldest LTS that still ships
+    # libwebkit2gtk-4.1 (the .deb's declared dependency), so it is the
+    # lowest floor reachable without a Tauri webkit downgrade, and it
+    # covers 22.04/24.04/25.x, Debian 12+, and RHEL 9 derivatives.
+    # When GitHub retires the 22.04 image, replace this with a
+    # `container: ubuntu:22.04` on a newer runner rather than bumping it.
+    #
+    # The AppImage is the exception and builds on 24.04. Unlike the .deb it
+    # carries its own WebKitGTK, copied from the build host, and 22.04's
+    # (2.50) aborts its web process on COLRv1 color fonts, the default emoji
+    # font on current Fedora; 24.04 ships a newer one. The cost is a glibc
+    # 2.39 floor for the AppImage only: users on older distros install the
+    # .deb. See docs/DECISIONS.md.
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        # `matrix.platform` stays in the make targets and artifact names
+        # below; Windows has its own job chain further down. One bundle per
+        # leg (LINUX_BUNDLES), because each needs a different image.
+        include:
+          - platform: linux
+            bundle: deb
+            os: ubuntu-22.04
+            libfuse: libfuse2
+          - platform: linux
+            bundle: appimage
+            os: ubuntu-24.04
+            # Renamed in 24.04 by the 64-bit time_t transition.
+            libfuse: libfuse2t64
+    env:
+      LINUX_BUNDLES: ${{ matrix.bundle }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.resolve.outputs.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # Pinned, NOT the floating `stable`, in every job that builds. Rust
+      # 1.100 moved build-script output from build/<pkg>-<hash>/out to
+      # build/<pkg>/<hash>/out, and llama-cpp-sys-2 (0.1.161) finds the
+      # profile dir by walking three levels up from OUT_DIR, so with the
+      # dynamic-backends build it hard-links its libraries into a deps/ that
+      # does not exist and the build panics. Move the pin forward once the
+      # crate stops counting directories (see docs/DECISIONS.md).
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: 1.99.1
+          targets: x86_64-unknown-linux-gnu
+
+      # Key includes the runner image, not just the platform: pinning the Linux
+      # leg to ubuntu-22.04 (see above) while the cache key stayed
+      # "release-linux" restored artifacts built on the previously-used
+      # ubuntu-latest (24.04, glibc 2.39) — which then failed to even
+      # execute on 22.04's glibc 2.35 with "GLIBC_2.39 not found". The OS
+      # is part of what makes a cached build valid; it belongs in the key.
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: src-tauri
+          key: release-${{ matrix.os }}
+          save-if: ${{ !inputs.dry_run }}
+
+      - name: Install system dependencies (Linux)
+        run: |
+          sudo apt-get update
+          # libclang-dev (bindgen), xdg-utils and libfuse2 (linuxdeploy's
+          # AppImage bundling) are the same build-only prerequisites
+          # `make bootstrap-linux` checks for. They are listed explicitly
+          # rather than relied upon because the runner image preinstalling
+          # them is an accident of the image, not a guarantee — and now that
+          # this job is pinned to a specific image, an image that happens to
+          # omit one would fail the build with a confusing downstream error.
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libssl-dev cmake libclang-dev xdg-utils ${{ matrix.libfuse }}
+
+      # Vulkan SDK provides the headers/loader and the glslc shader compiler
+      # that ggml's Vulkan backend needs at *build* time. Only the runtime
+      # loader needs to be present on the end user's machine (any GPU driver
+      # ships it); the SDK itself is a build-only dependency.
+      - name: Install Vulkan SDK (Linux)
+        run: |
+          wget -qO- https://packages.lunarg.com/lunarg-signing-key-pub.asc | gpg --dearmor | sudo tee /etc/apt/trusted.gpg.d/lunarg.gpg > /dev/null
+          sudo wget -qO /etc/apt/sources.list.d/lunarg-vulkan.list "https://packages.lunarg.com/vulkan/lunarg-vulkan-$(lsb_release -cs).list"
+          sudo apt-get update
+          sudo apt-get install -y vulkan-sdk
+
+      - run: npm ci
+
+      # Full build with dynamic ggml backends (DYNAMIC_BACKENDS=1): one
+      # portable artifact that loads the Vulkan backend at runtime when a GPU
+      # driver is present and falls back to CPU when it is not. Vulkan is the
+      # single-artifact choice over CUDA — it covers AMD/Intel/NVIDIA and only
+      # needs the user's normal graphics driver, not the NVIDIA toolkit.
+      - name: Build
+        shell: bash
+        env:
+          EMAILOPS_GMAIL_CLIENT_ID: ${{ secrets.EMAILOPS_GMAIL_CLIENT_ID }}
+          EMAILOPS_GMAIL_CLIENT_SECRET: ${{ secrets.EMAILOPS_GMAIL_CLIENT_SECRET }}
+          EMAILOPS_OUTLOOK_CLIENT_ID: ${{ secrets.EMAILOPS_OUTLOOK_CLIENT_ID }}
+          DYNAMIC_BACKENDS: "1"
+          CARGO_FEATURES: vulkan
+        run: make build-${{ matrix.platform }}
+
+      - name: Verify
+        shell: bash
+        run: make verify-${{ matrix.platform }}
+
+      - name: Stage stable-named artifacts
+        shell: bash
+        run: make dist-${{ matrix.platform }}
+
+      # Proves the installed binary actually starts and resolves its shared
+      # libraries/DLLs on a clean machine — exactly the failure mode a
+      # DYNAMIC_BACKENDS packaging regression takes (missing rpath target,
+      # missing DLL next to the exe). It does NOT prove GPU offload works:
+      # these runners have no GPU, so Vulkan always falls back to CPU here.
+      # That still needs an occasional check on real GPU hardware.
+      - name: Smoke test (Linux .deb)
+        if: ${{ matrix.bundle == 'deb' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # EmailOps touches the OS keychain (Secret Service) at startup, and
+          # this runner — like a bare cloud VM — has no D-Bus session bus or
+          # logged-in desktop by default. Same fix as private testing: wrap
+          # the launch in dbus-run-session + an unlocked throwaway keyring,
+          # and give it a virtual display via Xvfb.
+          # imagemagick provides `import`, used below to capture what the app
+          # actually painted — a process that is merely alive can still be
+          # showing a blank window (WebKitGTK's compositing path fails exactly
+          # that way on headless boxes), which a liveness check cannot detect.
+          sudo apt-get install -y xvfb dbus-x11 gnome-keyring imagemagick
+          DEB="$(find release -maxdepth 1 -name '*.deb' | head -1)"
+          # apt-get needs an explicit ./ (or absolute path) to treat this as a
+          # local file — without it, apt parses "release/EmailOps-linux.deb"
+          # as its own package/release-suite syntax (pkgname/suite), taking
+          # everything before the LAST slash as a package name to look up,
+          # hence "Unable to locate package release".
+          sudo apt-get install -y "./$DEB"
+          # WEBKIT_DISABLE_COMPOSITING_MODE: there is no usable GL stack on a
+          # runner, and without this the webview can come up blank — which
+          # would make the screenshot below a white rectangle rather than a
+          # useful artifact.
+          export WEBKIT_DISABLE_COMPOSITING_MODE=1
+          # -a picks a free display but does not tell us which; a fixed screen
+          # size and a known display are needed so `import` can find it.
+          # The inner bash -c expands its own variables, hence single quotes.
+          # shellcheck disable=SC2016
+          xvfb-run -a -s "-screen 0 1600x1000x24" dbus-run-session -- bash -c '
+            echo -n "" | gnome-keyring-daemon --unlock >/dev/null 2>&1
+            emailops > /tmp/smoke.log 2>&1 &
+            APP_PID=$!
+            sleep 8
+            if ! kill -0 "$APP_PID" 2>/dev/null; then
+              echo "ERROR: emailops exited within 8s of launch" >&2
+              cat /tmp/smoke.log >&2
+              exit 1
+            fi
+            echo "emailops is running (pid $APP_PID) after 8s — smoke test passed"
+            # A few extra seconds so the frontend has actually rendered rather
+            # than being caught mid-paint.
+            sleep 7
+            import -window root /tmp/smoke-linux.png || echo "WARN: screenshot capture failed"
+            kill "$APP_PID"
+          '
+
+      # Same check for the AppImage, which carries its own WebKitGTK and so
+      # can fail in ways the .deb cannot. Extract-and-run avoids needing FUSE
+      # inside the runner.
+      - name: Smoke test (Linux AppImage)
+        if: ${{ matrix.bundle == 'appimage' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y xvfb dbus-x11 gnome-keyring imagemagick
+          APPIMAGE_FILE="$PWD/release/EmailOps-linux.AppImage"
+          chmod +x "$APPIMAGE_FILE"
+          export WEBKIT_DISABLE_COMPOSITING_MODE=1 APPIMAGE_EXTRACT_AND_RUN=1 APPIMAGE_FILE
+          # shellcheck disable=SC2016
+          xvfb-run -a -s "-screen 0 1600x1000x24" dbus-run-session -- bash -c '
+            echo -n "" | gnome-keyring-daemon --unlock >/dev/null 2>&1
+            "$APPIMAGE_FILE" > /tmp/smoke.log 2>&1 &
+            APP_PID=$!
+            sleep 15
+            if ! kill -0 "$APP_PID" 2>/dev/null; then
+              echo "ERROR: the AppImage exited within 15s of launch" >&2
+              cat /tmp/smoke.log >&2
+              exit 1
+            fi
+            echo "AppImage is running (pid $APP_PID) after 15s — smoke test passed"
+            sleep 7
+            import -window root /tmp/smoke-linux.png || echo "WARN: screenshot capture failed"
+            kill "$APP_PID"
+          '
+
+      # `always()`: the screenshot is most valuable precisely when the smoke
+      # test just failed — a blank window or a visible error dialog explains a
+      # startup failure that the process-liveness check can only report as a
+      # bare exit code. Uploaded on real releases too, not just dry runs.
+      - name: Upload smoke-test screenshot
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: smoke-screenshot-${{ matrix.platform }}-${{ matrix.bundle }}
+          path: /tmp/smoke-linux.png
+          if-no-files-found: ignore
+          retention-days: 14
+
+      # For linux-sign, which checksums and signs these exact files.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: linux-installers-${{ matrix.bundle }}
+          path: release/
+          if-no-files-found: error
+          retention-days: 3
+
+      # Dry-run path: never touch the public releases page. Upload the built
+      # installers as a plain workflow artifact instead, so a validation run
+      # can still be inspected/downloaded without publishing anything.
+      - name: Upload artifacts (dry run only)
+        if: ${{ inputs.dry_run }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: emailops-${{ matrix.platform }}-${{ matrix.bundle }}-dry-run
+          path: release/*
+          if-no-files-found: error
+
+  # GPG-signed checksums for the Linux installers: EmailOps-linux-SHA256SUMS
+  # and its .asc, verifiable against docs/release-signing-key.asc. Same rule
+  # as the Windows signing jobs: the private key exists only in the `signing`
+  # environment (owner approval) and this job builds nothing. It also
+  # attaches the installers to the draft, so the build job, which runs the
+  # npm and cargo dependency tree, never holds a write token.
+  linux-sign:
+    name: Linux sign checksums
+    needs: [resolve, release]
+    runs-on: ubuntu-24.04
+    environment: signing
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.resolve.outputs.sha }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: linux-installers-*
+          merge-multiple: true
+          path: release
+
+      - name: Sign checksums
+        env:
+          RELEASE_GPG_PRIVATE_KEY: ${{ secrets.RELEASE_GPG_PRIVATE_KEY }}
+        run: bash scripts/sign_linux_checksums.sh release
+
+      - name: Upload checksums (dry run only)
+        if: ${{ inputs.dry_run }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: emailops-linux-checksums-dry-run
+          path: |
+            release/EmailOps-linux-SHA256SUMS
+            release/EmailOps-linux-SHA256SUMS.asc
+          if-no-files-found: error
+
+      # Each of the 3 publishing jobs (this one, both windows-publish legs)
+      # hits this same tag, so `generate_release_notes: true` would call
+      # GitHub's auto-generate API 3 times against an already-existing
+      # release; it *appends* to the current body rather than replacing it,
+      # producing duplicated "What's Changed"/"New Contributors" blocks (hit
+      # in practice on the v0.6.5 release). Extracting the matching
+      # CHANGELOG.md section instead is idempotent — every job writes the
+      # same text, so re-running never duplicates anything, and it carries
+      # real bug-fix prose instead of a bare PR-title list.
+      - name: Extract release notes from CHANGELOG
+        if: ${{ !inputs.dry_run }}
+        shell: bash
+        run: |
+          VERSION="${{ inputs.tag_name }}"
+          VERSION="${VERSION#v}"
+          awk -v ver="$VERSION" '
+            /^## \[/ {
+              if (found) { exit }
+              if ($0 ~ ("\\[" ver "\\]")) { found=1; next }
+              next
+            }
+            found { print }
+          ' CHANGELOG.md > "${{ runner.temp }}/release-notes.md"
+
+      # The installers from both legs plus the two checksum files.
+      - name: Create GitHub Release
+        if: ${{ !inputs.dry_run }}
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
+        with:
+          tag_name: ${{ inputs.tag_name }}
+          body_path: ${{ runner.temp }}/release-notes.md
+          files: release/*
+          # Always a draft: the release skill creates the draft first and
+          # publishes it only after every platform's binaries are attached.
+          # Without this, the action finalizes (publishes) an existing draft.
+          draft: true
+
+  # ── Windows: compile → sign binaries → bundle → sign installers → publish ──
+  #
+  # Two variants, one chain: `vulkan` is the recommended default (covers
+  # AMD/Intel/NVIDIA off the user's normal graphics driver); `cuda` is an
+  # NVIDIA-only extra download for users who specifically want it — measured
+  # slower than Vulkan for the same model/quant on the same Tesla T4
+  # (7.8-8.2 tok/s vs 33-36 tok/s), so it is offered, not promoted.
+  #
+  # Signed with the project's Certum certificate, but only by the two
+  # `windows-sign-*` jobs. They run in the `signing` environment (owner
+  # approval required, the only place CERTUM_EMAIL/CERTUM_OTP can be read)
+  # and execute nothing from the project's npm/cargo dependency tree — just
+  # ssign at a pinned commit and osslsigncode. The jobs that build never see
+  # the credentials. That is why the build is split around the signing:
+  # emailops.exe and its DLLs must be signed BEFORE they are packed into the
+  # installers, and the installers themselves after. See docs/DECISIONS.md
+  # ("Windows artifacts are signed in CI by jobs that never build").
+  # Every run, dry runs included, therefore waits for two approvals.
+  #
+  # Known gap: NSIS generates uninstall.exe while bundling and embeds it in
+  # the -setup.exe, so it ships unsigned. The .msi has no such file
+  # (msiexec uninstalls).
+  windows-compile:
+    name: Windows compile (${{ matrix.variant }})
+    needs: resolve
+    if: ${{ inputs.targets != 'linux' }}
+    # Pinned to windows-2022, NOT windows-latest: `windows-latest` silently
+    # moved to a new image mid-investigation (Visual Studio 18 Enterprise /
+    # MSVC 14.51, in place of VS 2022 Build Tools / MSVC 14.44), and that
+    # newer toolset hits a C1041 "cannot open program database" during
+    # CMake's own internal C-compiler-ABI-detection try_compile for
+    # llama-cpp-sys-2's vulkan-shaders-gen sub-project — a step that runs
+    # during `cmake -B` (configure), before cargo's own parallelism settings
+    # ever apply. windows-2022 keeps the known-good VS 2022 Build Tools
+    # toolset this pipeline was built and validated against.
+    runs-on: windows-2022
+    # cuda gets 180 min: a stone-cold rust cache plus 2-core hosted runners
+    # took it past 82 min on its first run. Vulkan fits in 90.
+    timeout-minutes: ${{ matrix.variant == 'cuda' && 180 || 90 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: ${{ fromJSON(inputs.targets == 'windows-vulkan' && '["vulkan"]' || inputs.targets == 'windows-cuda' && '["cuda"]' || '["vulkan","cuda"]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.resolve.outputs.sha }}
+          persist-credentials: false
+
+      # Windows Defender's real-time scanning transiently locks a freshly
+      # written file for AV inspection, which is the classic explanation for
+      # an intermittent "cannot open program database" MSVC error on a GH
+      # Windows runner — it presented identically to a genuine parallel-write
+      # race (same MSVC error text) but persisted even after forcing the
+      # build fully serial (CMAKE_BUILD_PARALLEL_LEVEL=1), which a real race
+      # could not survive. Exclude the whole checkout before any compiling
+      # starts.
+      - name: Exclude workspace from Windows Defender
+        shell: pwsh
+        run: Add-MpPreference -ExclusionPath "$env:GITHUB_WORKSPACE"
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # Same pinned release as the Linux job: see the comment there.
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: 1.99.1
+          targets: x86_64-pc-windows-msvc
+
+      # Same keys as before the job split, so the warm caches carry over.
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: src-tauri
+          key: ${{ matrix.variant == 'cuda' && 'release-windows-cuda' || 'release-windows-2022' }}
+          save-if: ${{ !inputs.dry_run }}
+
+      # humbletim/setup-vulkan-sdk installs the Windows SDK via a raw `7z x`
+      # extraction of the installer .exe rather than actually running it —
+      # LunarG's Windows installer is a Qt Installer Framework executable, and
+      # extracting its payload does not reproduce the real installed layout
+      # (Include/, Lib/, Bin/ at the SDK root), so CMake's find_package(Vulkan)
+      # fails with "missing: Vulkan_LIBRARY Vulkan_INCLUDE_DIR" downstream even
+      # though hundreds of MB got extracted somewhere. Run the installer for
+      # real, silently, with its documented unattended flags instead.
+      - name: Install Vulkan SDK
+        if: matrix.variant == 'vulkan'
+        shell: pwsh
+        run: |
+          # The per-version download filename LunarG actually serves
+          # (vulkansdk-windows-X64-<ver>.exe) doesn't match the naming this
+          # originally guessed (VulkanSDK-<ver>-Installer.exe, 404s) — use the
+          # "latest" alias URL to fetch the installer (verified working) and
+          # only use the version-lookup endpoint to know where it installs to.
+          $ver = (Invoke-WebRequest -Uri "https://vulkan.lunarg.com/sdk/latest/windows.txt" -UseBasicParsing).Content.Trim()
+          $url = "https://sdk.lunarg.com/sdk/download/latest/windows/vulkan-sdk.exe?u="
+          Write-Host "Installing Vulkan SDK $ver from $url"
+          Invoke-WebRequest -Uri $url -OutFile VulkanSDK.exe
+          Start-Process -FilePath .\VulkanSDK.exe -ArgumentList "--accept-licenses --default-answer --confirm-command install" -Wait -NoNewWindow
+
+          $installDir = "C:\VulkanSDK\$ver"
+          if (-not (Test-Path "$installDir\Include\vulkan\vulkan.h")) {
+            Write-Error "Vulkan SDK install did not produce the expected layout at $installDir"
+            exit 1
+          }
+          echo "VULKAN_SDK=$installDir" | Out-File -FilePath $env:GITHUB_ENV -Append
+          echo "$installDir\Bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+
+      # Version pinned to what was actually validated end-to-end on a real
+      # Tesla T4 (build + install + real GPU offload confirmed via nvidia-smi
+      # and an explicit `llamacpp: ... offloading all layers` log line) —
+      # not just "whatever's latest".
+      #
+      # `sub-packages` + `method: network`: the network installer downloads
+      # only the listed components (the action appends `_13.0` to each name,
+      # matching the silent-install IDs in NVIDIA's Windows install guide).
+      # Without the list it installs the whole toolkit — Nsight, docs, every
+      # math library — which took 10-27 min per run for nothing ggml-cuda
+      # uses. The list is what ggml-cuda compiles and links against: the
+      # compiler (nvcc + its CUDA 13 split-outs crt/nvvm), cudart, cuBLAS,
+      # NVRTC, NVTX, the CCCL headers (`thrust`) and the MSBuild/CMake
+      # integration CMake's CUDA language support needs.
+      - name: Install CUDA Toolkit
+        if: matrix.variant == 'cuda'
+        uses: Jimver/cuda-toolkit@b8bf9c6c28f8a92fbb04dcfcaee872e60c57462d # v0.2.36
+        with:
+          cuda: "13.0.0"
+          method: network
+          sub-packages: '["nvcc", "crt", "nvvm", "cudart", "cublas", "cublas_dev", "nvrtc", "nvrtc_dev", "nvtx", "cuda_profiler_api", "thrust", "visual_studio_integration"]'
+
+      - run: npm ci
+
+      # llama-cpp-sys-2's vendored ggml-vulkan/CMakeLists.txt nests a second,
+      # independent CMake project (ExternalProject_Add(vulkan-shaders-gen))
+      # inside the main build. With the default "Visual Studio" generator,
+      # that inner project's own compiler-ABI-detection try_compile step
+      # (CMakeDetermineCCompiler.cmake, run once per nested configure,
+      # unrelated to and unaffected by cargo/cmake's own --parallel/--jobs
+      # settings) deterministically fails with "C1041: cannot open program
+      # database ... if multiple CL.EXE write to the same .PDB file, please
+      # use /FS" — an MSBuild-in-MSBuild wedge other projects vendoring the
+      # same ggml CMakeLists.txt have hit identically (e.g.
+      # FactusConsulting/whisper-dictate#662). Ninja invokes cl.exe one
+      # translation unit at a time with no nested-MSBuild parallel-project
+      # layer, so it doesn't have this failure mode — force it for both the
+      # outer and (inherited) inner CMake configures. Needs vcvars on PATH
+      # first since, unlike the "Visual Studio" generator, Ninja does not
+      # locate MSVC itself.
+      - name: Set up MSVC dev environment
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1
+        with:
+          arch: x64
+
+      # Set through GITHUB_ENV, not the Build step's `env:`, because GitHub
+      # defines an `env:` key even when its expression is empty, and CMake
+      # takes an empty CMAKE_* value as a real -D for the Vulkan leg too.
+      # Forwarded to CMake by llama-cpp-sys-2's build.rs (every CMAKE_*
+      # env var becomes a -D). Left unset, ggml-cuda compiles every kernel
+      # for 7 targets under CUDA 13 (75v 80v 86 89 90v 120a 121a), and
+      # nvcc for those was ~95 of this job's 111 build minutes. Native
+      # code for the desktop families (RTX 30/40/50); the Turing PTX
+      # (75-virtual) is JIT-compiled by the driver on everything else —
+      # RTX 20 and datacenter parts (A100/H100/GB10) — which costs a
+      # slower first launch and possibly throughput there. See
+      # docs/DECISIONS.md ("Windows CUDA build targets desktop GPUs").
+      - name: Pick CUDA architectures
+        if: matrix.variant == 'cuda'
+        shell: bash
+        run: echo "CMAKE_CUDA_ARCHITECTURES=75-virtual;86-real;89-real;120a-real" >> "$GITHUB_ENV"
+
+      # Compile only: emailops.exe and the ggml/llama DLLs land in
+      # release/windows-binaries/, unsigned, for the signing job. The
+      # MSVC PDB-race workaround (CL=/FS + MSYS_NO_PATHCONV) lives inside
+      # scripts/build_platform.sh, scoped to just the cargo build invocation.
+      - name: Build (compile phase)
+        shell: bash
+        env:
+          EMAILOPS_GMAIL_CLIENT_ID: ${{ secrets.EMAILOPS_GMAIL_CLIENT_ID }}
+          EMAILOPS_GMAIL_CLIENT_SECRET: ${{ secrets.EMAILOPS_GMAIL_CLIENT_SECRET }}
+          EMAILOPS_OUTLOOK_CLIENT_ID: ${{ secrets.EMAILOPS_OUTLOOK_CLIENT_ID }}
+          PHASE: compile
+          DYNAMIC_BACKENDS: "1"
+          CARGO_FEATURES: ${{ matrix.variant }}
+        run: make build-windows
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: windows-${{ matrix.variant }}-unsigned-binaries
+          path: release/windows-binaries/
+          if-no-files-found: error
+          retention-days: 3
+
+  windows-sign-binaries:
+    name: Windows sign binaries (${{ matrix.variant }})
+    needs: [resolve, windows-compile]
+    runs-on: ubuntu-24.04
+    environment: signing
+    timeout-minutes: 30
+    # One variant at a time: in v0.6.15 the two variants' signing steps
+    # collided when they ran together.
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        variant: ${{ fromJSON(inputs.targets == 'windows-vulkan' && '["vulkan"]' || inputs.targets == 'windows-cuda' && '["cuda"]' || '["vulkan","cuda"]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.resolve.outputs.sha }}
+          persist-credentials: false
+
+      - name: Install signing tools
+        run: bash scripts/install_signing_tools.sh
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: windows-${{ matrix.variant }}-unsigned-binaries
+          path: windows-binaries
+
+      - name: Sign and verify
+        env:
+          CERTUM_EMAIL: ${{ secrets.CERTUM_EMAIL }}
+          CERTUM_OTP: ${{ secrets.CERTUM_OTP }}
+        run: bash scripts/sign_windows.sh windows-binaries
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: windows-${{ matrix.variant }}-signed-binaries
+          path: windows-binaries/
+          if-no-files-found: error
+          retention-days: 3
+
+  windows-bundle:
+    name: Windows bundle (${{ matrix.variant }})
+    needs: [resolve, windows-sign-binaries]
+    runs-on: windows-2022
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: ${{ fromJSON(inputs.targets == 'windows-vulkan' && '["vulkan"]' || inputs.targets == 'windows-cuda' && '["cuda"]' || '["vulkan","cuda"]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.resolve.outputs.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # Same pinned release as the Linux job: see the comment there.
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: 1.99.1
+          targets: x86_64-pc-windows-msvc
+
+      - run: npm ci
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: windows-${{ matrix.variant }}-signed-binaries
+          path: signed-binaries
+
+      # Packs the signed files without recompiling (`tauri bundle`); see the
+      # PHASE=bundle notes in scripts/build_platform.sh.
+      - name: Build (bundle phase)
+        shell: bash
+        env:
+          PHASE: bundle
+          SIGNED_BIN_DIR: signed-binaries
+          DYNAMIC_BACKENDS: "1"
+          CARGO_FEATURES: ${{ matrix.variant }}
+        run: make build-windows
+
+      - name: Verify
+        shell: bash
+        run: make verify-windows
+
+      - name: Stage stable-named artifacts
+        shell: bash
+        run: bash scripts/dist_platform.sh windows ${{ matrix.variant == 'cuda' && 'cuda' || '' }}
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: windows-${{ matrix.variant }}-unsigned-installers
+          path: release/
+          if-no-files-found: error
+          retention-days: 3
+
+  windows-sign-installers:
+    name: Windows sign installers (${{ matrix.variant }})
+    needs: [resolve, windows-bundle]
+    runs-on: ubuntu-24.04
+    environment: signing
+    timeout-minutes: 30
+    # One variant at a time: in v0.6.15 the two variants' signing steps
+    # collided when they ran together.
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        variant: ${{ fromJSON(inputs.targets == 'windows-vulkan' && '["vulkan"]' || inputs.targets == 'windows-cuda' && '["cuda"]' || '["vulkan","cuda"]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.resolve.outputs.sha }}
+          persist-credentials: false
+
+      - name: Install signing tools
+        run: bash scripts/install_signing_tools.sh
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: windows-${{ matrix.variant }}-unsigned-installers
+          path: release
+
+      - name: Sign and verify
+        env:
+          CERTUM_EMAIL: ${{ secrets.CERTUM_EMAIL }}
+          CERTUM_OTP: ${{ secrets.CERTUM_OTP }}
+        run: bash scripts/sign_windows.sh release
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: windows-${{ matrix.variant }}-installers
+          path: release/
+          if-no-files-found: error
+          retention-days: 3
+
+  windows-publish:
+    name: Release (windows-${{ matrix.variant }})
+    needs: [resolve, windows-sign-installers]
+    runs-on: windows-2022
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: ${{ fromJSON(inputs.targets == 'windows-vulkan' && '["vulkan"]' || inputs.targets == 'windows-cuda' && '["cuda"]' || '["vulkan","cuda"]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.resolve.outputs.sha }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: windows-${{ matrix.variant }}-installers
+          path: release
+
+      # Proves the installed binary actually starts and resolves its DLLs on
+      # a clean machine — exactly the failure mode a DYNAMIC_BACKENDS
+      # packaging regression takes (missing DLL next to the exe). It does NOT
+      # prove GPU offload works: these runners have no GPU, so the app always
+      # falls back to CPU here.
+      - name: Smoke test
+        shell: pwsh
+        run: |
+          $msi = (Get-ChildItem -Path release -Filter *.msi | Select-Object -First 1).FullName
+          if (-not $msi) { Write-Error "no .msi found under release/"; exit 1 }
+          Start-Process msiexec.exe -ArgumentList "/i `"$msi`" /quiet /qn" -Wait
+
+          # Don't assume the exact WiX install path — search for it instead.
+          $exe = Get-ChildItem -Path "$env:ProgramFiles","${env:ProgramFiles(x86)}" -Recurse -Filter emailops.exe -ErrorAction SilentlyContinue |
+            Select-Object -First 1 -ExpandProperty FullName
+          if (-not $exe) { Write-Error "installed emailops.exe not found under Program Files"; exit 1 }
+          "INSTALLED_EXE=$exe" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+          $proc = Start-Process -FilePath $exe -PassThru
+          Start-Sleep -Seconds 8
+          $stillRunning = Get-Process -Id $proc.Id -ErrorAction SilentlyContinue
+          if (-not $stillRunning) {
+            Write-Error "emailops.exe exited within 8s of launch (missing DLL or startup crash)"
+            exit 1
+          }
+          Write-Host "emailops.exe is running (pid $($proc.Id)) after 8s — smoke test passed"
+
+          # Best-effort screen capture. GitHub's Windows runners execute in a
+          # service session, so CopyFromScreen may return a black frame or
+          # throw outright depending on whether a desktop is attached. That is
+          # a limitation of the runner, not a release defect, so this must
+          # never fail the build — the Linux screenshot is the reliable one.
+          Start-Sleep -Seconds 7
+          try {
+            Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+            $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+            $gfx = [System.Drawing.Graphics]::FromImage($bmp)
+            $gfx.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+            $bmp.Save("$env:RUNNER_TEMP\smoke-windows.png", [System.Drawing.Imaging.ImageFormat]::Png)
+            Write-Host "screenshot saved to $env:RUNNER_TEMP\smoke-windows.png"
+          } catch {
+            Write-Host "WARN: screenshot capture unavailable on this runner: $_"
+          }
+          Stop-Process -Id $proc.Id -Force
+
+      # Windows' own verdict on every signed file — the installers as
+      # downloaded and the exe/DLLs as installed. One table per run, kept as
+      # an artifact: it is the Authenticode evidence a security assessment
+      # asks for (signer, chain, timestamp), not just a pass/fail bit.
+      - name: Verify signatures on Windows
+        shell: pwsh
+        run: |
+          $installDir = Split-Path $env:INSTALLED_EXE
+          $files = @(Get-ChildItem release -File | Where-Object Extension -in '.exe','.msi') +
+                   @(Get-ChildItem $installDir -Recurse -File -Include *.exe,*.dll)
+          $rows = foreach ($f in $files) {
+            $s = Get-AuthenticodeSignature $f.FullName
+            [pscustomobject]@{
+              File        = $f.FullName
+              Status      = $s.Status
+              Signer      = $s.SignerCertificate.Subject
+              TimeStamper = $s.TimeStamperCertificate.Subject
+            }
+          }
+          $rows | Format-List | Out-File "$env:RUNNER_TEMP\authenticode-${{ matrix.variant }}.txt" -Encoding utf8
+          $rows | Format-Table File, Status -AutoSize | Out-String -Width 250
+          $bad = @($rows | Where-Object Status -ne 'Valid')
+          if ($bad.Count -gt 0) {
+            Write-Error "$($bad.Count) file(s) without a valid signature"
+            exit 1
+          }
+
+      - name: Upload Authenticode evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: authenticode-windows-${{ matrix.variant }}
+          path: ${{ runner.temp }}\authenticode-${{ matrix.variant }}.txt
+          if-no-files-found: ignore
+          retention-days: 90
+
+      # Uploaded even when the smoke test fails: a blank window or an error
+      # dialog explains a startup failure the liveness check cannot.
+      - name: Upload smoke-test screenshot
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: smoke-screenshot-windows-${{ matrix.variant }}
+          path: ${{ runner.temp }}\smoke-windows.png
+          if-no-files-found: ignore
+          retention-days: 14
+
+      # Dry-run path: never touch the public releases page.
+      - name: Upload artifacts (dry run only)
+        if: ${{ inputs.dry_run }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: emailops-windows-${{ matrix.variant }}-dry-run
+          path: release/*
+          if-no-files-found: error
+
+      # See the matching comment on linux-sign's step of the same name —
+      # idempotent across all 3 publishing jobs, unlike generate_release_notes.
+      - name: Extract release notes from CHANGELOG
+        if: ${{ !inputs.dry_run }}
+        shell: bash
+        run: |
+          VERSION="${{ inputs.tag_name }}"
+          VERSION="${VERSION#v}"
+          awk -v ver="$VERSION" '
+            /^## \[/ {
+              if (found) { exit }
+              if ($0 ~ ("\\[" ver "\\]")) { found=1; next }
+              next
+            }
+            found { print }
+          ' CHANGELOG.md > "${{ runner.temp }}/release-notes.md"
+
+      - name: Create GitHub Release
+        if: ${{ !inputs.dry_run }}
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
+        with:
+          tag_name: ${{ inputs.tag_name }}
+          body_path: ${{ runner.temp }}/release-notes.md
+          files: release/*
+          # Always a draft: the release skill creates the draft first and
+          # publishes it only after every platform's binaries are attached.
+          # Without this, the action finalizes (publishes) an existing draft.
+          draft: true

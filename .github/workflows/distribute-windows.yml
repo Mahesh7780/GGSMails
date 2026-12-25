@@ -1,0 +1,94 @@
+name: Distribute GGSMails Windows
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "Release tag (e.g. v0.7.0)"
+        required: true
+        type: string
+      site_url:
+        description: "Public HTTPS site URL (e.g. https://ggsmails.pages.dev)"
+        required: false
+        default: "https://ggsmails.pages.dev"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-nsis:
+    name: Build GGSMails Windows NSIS Installer
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.tag_name }}
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: 1.99.1
+          targets: x86_64-pc-windows-msvc
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Windows NSIS installer
+        shell: pwsh
+        env:
+          EMAILOPS_GMAIL_CLIENT_ID: ${{ secrets.EMAILOPS_GMAIL_CLIENT_ID }}
+          EMAILOPS_GMAIL_CLIENT_SECRET: ${{ secrets.EMAILOPS_GMAIL_CLIENT_SECRET }}
+          EMAILOPS_OUTLOOK_CLIENT_ID: ${{ secrets.EMAILOPS_OUTLOOK_CLIENT_ID }}
+          GGSMAILS_SITE_URL: ${{ inputs.site_url }}
+          VITE_SITE_URL: ${{ inputs.site_url }}
+          GGSMAILS_GITHUB_REPO: ${{ github.repository }}
+          VITE_GITHUB_REPO: ${{ github.repository }}
+        run: |
+          npm run tauri build -- --bundles nsis
+
+      - name: Generate SHA-256 checksum and update manifest
+        shell: pwsh
+        run: |
+          $tag = "${{ inputs.tag_name }}"
+          $ver = $tag.TrimStart('v')
+          $nsis = Get-ChildItem -Path "src-tauri\target\release\bundle\nsis" -Filter "*-setup.exe" | Select-Object -First 1
+          if (-not $nsis) { throw "NSIS installer not found" }
+
+          New-Item -ItemType Directory -Force -Path "dist-release" | Out-Null
+          $outExe = Join-Path "dist-release" $nsis.Name
+          Copy-Item $nsis.FullName $outExe -Force
+
+          $hash = (Get-FileHash $outExe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $($nsis.Name)" | Out-File -FilePath "$outExe.sha256" -Encoding ascii
+
+          $manifest = [ordered]@{
+            tag_name = $tag
+            html_url = "https://github.com/${{ github.repository }}/releases/tag/$tag"
+            windows_installer_url = "https://github.com/${{ github.repository }}/releases/download/$tag/$($nsis.Name)"
+            windows_installer_sha256 = $hash
+            release_notes = "GGSMails $ver for Windows 10/11 (x64)"
+            prerelease = $false
+            draft = $false
+          } | ConvertTo-Json -Depth 4
+          $manifest | Out-File -FilePath "dist-release\latest.json" -Encoding utf8
+
+      - name: Publish draft GitHub Release
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
+        with:
+          tag_name: ${{ inputs.tag_name }}
+          name: GGSMails ${{ inputs.tag_name }}
+          files: |
+            dist-release/*-setup.exe
+            dist-release/*.sha256
+            dist-release/latest.json
+          draft: true

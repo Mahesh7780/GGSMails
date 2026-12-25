@@ -1,0 +1,368 @@
+{
+  "title": "Chat",
+  "newConversation": "Nueva conversación",
+  "renameConversation": "Renombrar conversación",
+  "deleteConversation": "Eliminar conversación",
+  "deleteConfirm": "¿Eliminar esta conversación? No se puede deshacer.",
+  "emptyState": {
+    "title": "Pregunta lo que quieras sobre tu bandeja",
+    "hint": "Prueba con \"resume mis correos sin leer de esta semana\" o \"redacta una respuesta a mi último mensaje de {{sender}}\".",
+    "askToStart": "Haz una pregunta sobre tus correos para empezar.",
+    "askThreadToStart": "Haz una pregunta sobre este hilo de correo para empezar."
+  },
+  "input": {
+    "placeholder": "Envía un mensaje…",
+    "placeholderEmails": "Pregunta sobre tus correos… (Enter para enviar, Mayús+Enter para salto de línea)",
+    "waitingReply": "Esperando respuesta…",
+    "send": "Enviar",
+    "stop": "Detener generación",
+    "regenerate": "Regenerar",
+    "categoryFilter": "Filtrar por categoría",
+    "attachContext": "Adjuntar contexto"
+  },
+  "noAccount": "Selecciona una cuenta para empezar a chatear con tus correos.",
+  "shortcuts": {
+    "today": {
+      "label": "Resumen de hoy",
+      "prompt": "Hazme un resumen de los emails que he recibido hoy. Formatéalo como una tabla markdown con las columnas | Remitente | Asunto | Hora | Urgencia | Resumen |, ordenados por urgencia. Cita cada email con su número de referencia. Termina con un párrafo breve destacando lo más importante del día."
+    },
+    "pending": {
+      "label": "Pendientes",
+      "prompt": "Identifica los emails que requieren mi respuesta o acción. Preséntalos en una tabla markdown con las columnas | Remitente | Asunto | Qué pide | Plazo | Prioridad |, ordenados por prioridad (alta → baja). Incluye las citas correspondientes. Cierra con una recomendación corta y amable sobre por dónde empezar."
+    },
+    "thisWeek": {
+      "label": "Esta semana",
+      "prompt": "Resume los emails más importantes de esta semana. Usa una tabla markdown con columnas | Día | Remitente | Asunto | Tema | Acción sugerida |, ordenados cronológicamente. Cita cada entrada. Termina con dos o tres frases sobre los temas dominantes de la semana."
+    },
+    "unread": {
+      "label": "Sin leer",
+      "prompt": "Muéstrame los emails sin leer más relevantes. Formato: tabla markdown con columnas | Remitente | Asunto | Categoría | Por qué importa | Urgencia |. Ordena por urgencia descendente e incluye las citas. Cierra con una sugerencia breve y cortés sobre cuáles merece la pena abrir primero."
+    },
+    "clients": {
+      "label": "Clientes",
+      "prompt": "Revisa los emails recientes de clientes y señala los que necesitan atención. Usa una tabla markdown con columnas | Cliente | Asunto | Tipo (consulta / queja / oportunidad) | Qué espera de mí | Urgencia |, ordenados por urgencia. Cita cada fila. Termina con un consejo corto sobre el próximo paso para cada cliente clave."
+    },
+    "draft": {
+      "label": "Escribe un borrador",
+      "prompt": "Escribe un borrador para "
+    }
+  },
+  "starters": {
+    "title": "Peticiones sugeridas",
+    "somethingElse": "Otra cosa…",
+    "reply": {
+      "label": "Sin responder: {{name}} — «{{subject}}»",
+      "prompt": "En «{{subject}}», {{name}} escribió lo último y no he contestado. ¿Necesita algo de mí? Si es así, ¿qué y para cuándo?"
+    },
+    "sender": {
+      "label": "¿Qué me ha escrito {{name}}?",
+      "prompt": "¿Qué me ha escrito {{name}} últimamente? Resume cada correo en una línea y cítalo."
+    },
+    "thread": {
+      "label": "Resume «{{subject}}»",
+      "prompt": "Resume el hilo «{{subject}}» y dime si hay algo pendiente por mi parte."
+    },
+    "openThread": {
+      "summary": {
+        "label": "Resume este hilo",
+        "prompt": "Resume este hilo: quién participa, qué se ha acordado y qué queda pendiente."
+      },
+      "asks": {
+        "label": "¿Qué me piden aquí?",
+        "prompt": "¿Qué se me pide en este hilo y para cuándo?"
+      },
+      "reply": {
+        "label": "Redactar una respuesta",
+        "prompt": "Redacta una respuesta a este hilo que "
+      }
+    },
+    "openDocument": {
+      "summary": {
+        "label": "Resumir este documento",
+        "prompt": "Resume este documento: qué es, de quién viene y sus fechas e importes clave."
+      },
+      "keyPoints": {
+        "label": "Puntos clave, fechas e importes",
+        "prompt": "Enumera los puntos clave, fechas e importes de este documento."
+      },
+      "ask": {
+        "label": "Preguntar sobre este documento",
+        "prompt": "Sobre este documento: "
+      }
+    }
+  },
+  "message": {
+    "user": "Tú",
+    "assistant": "Asistente",
+    "system": "Sistema",
+    "copy": "Copiar mensaje",
+    "copied": "Copiado",
+    "thinking": "Pensando…",
+    "streaming": "Generando…",
+    "stopped": "Generación detenida",
+    "error": "Algo ha salido mal",
+    "retry": "Reintentar",
+    "wrong": "La respuesta no es correcta",
+    "wrongPrompt": "¿Qué ha fallado?",
+    "wrongPlaceholder": "Ayuda al modelo a hacerlo mejor — p. ej. esos correos son de septiembre, no de agosto",
+    "wrongSubmit": "Reintentar",
+    "rejected": "Marcada como incorrecta — reintentada abajo.",
+    "budgetNotice": "Parte de los correos en los que se basa esta respuesta se ha acortado para caber en la ventana de contexto del modelo; pueden faltar detalles.",
+    "budgetOverflow": "Esta conversación ya no cabe en la ventana de contexto del modelo; la respuesta puede haber perdido instrucciones o contexto.",
+    "budgetSettings": "Ajustes de IA",
+    "answerTruncated": "Esta respuesta se ha cortado porque ha alcanzado el límite de longitud del modelo."
+  },
+  "processing": {
+    "queued": "Esperando a que termine otra tarea de IA…",
+    "routing": "Enrutando…",
+    "retrieving": "Recuperando correos…",
+    "searchingContacts": "Buscando contactos…",
+    "searchingEmails": "Buscando correos…",
+    "retrievingEmail": "Recuperando correo…",
+    "generatingDraft": "Generando borrador…",
+    "runningTools": "Procesando consulta…",
+    "researching": "Investigando…",
+    "readingDocument": "Leyendo el documento completo…",
+    "research": {
+      "gathering": "Research: reuniendo correos…",
+      "reading": "Research: leyendo correos {{read}}/{{total}} (lote {{batch}}/{{batches}})…",
+      "condensing": "Research: fusionando notas {{batch}}/{{batches}}…",
+      "writing": "Research: redactando el informe a partir de {{total}} correos…",
+      "remaining": " · quedan ~{{time}}"
+    },
+    "generating": "Generando…",
+    "cancel": "Cancelar",
+    "cancelling": "Cancelando…"
+  },
+  "reasoning": {
+    "show": "Mostrar razonamiento",
+    "hide": "Ocultar razonamiento",
+    "label": "Razonamiento",
+    "trace": {
+      "arguments": "argumentos",
+      "tool": "tool:",
+      "resultPreview": "resultado (vista previa)",
+      "failed": "· error",
+      "devOnly": "· (captura de prompt solo en versiones de desarrollo)",
+      "vectorFallback": "(reserva vectorial activa)",
+      "route": "Ruta",
+      "workflow": "Flujo",
+      "toolCallDetails": "Detalles de llamadas a herramientas",
+      "retrievalDetail": "Detalle de recuperación",
+      "routeMode": {
+        "rag_first": "busca primero en el buzón",
+        "tools_first": "sin búsqueda previa en el buzón"
+      },
+      "routeDecidedBy": "decidido por {{who}}",
+      "classifier": {
+        "heuristic": "una regla de palabras clave",
+        "heuristic_followup": "la pregunta anterior (continuación)",
+        "planner": "el planificador de consultas",
+        "forced": "un ajuste fijo",
+        "ambient": "el correo abierto",
+        "llm": "el modelo"
+      },
+      "phase": {
+        "toolRound": "LLM · ronda de herramientas {{n}}",
+        "planner": "LLM · planificador",
+        "finalStream": "LLM · respuesta final",
+        "llmCall": "Llamada al LLM"
+      },
+      "step": {
+        "embedding": "Embedding",
+        "vectorSearch": "Búsqueda vectorial",
+        "ftsSearch": "Búsqueda FTS",
+        "fetchMetadata": "Obtener metadatos",
+        "threadExpansion": "Expansión del hilo",
+        "helpDocs": "Ayuda de GGSMails",
+        "rag": "Recuperación RAG",
+        "research": "Research"
+      },
+      "noCalls": "sin llamadas",
+      "fallbackSkipped": "reserva (omitida)",
+      "categories": "categorías",
+      "hits": "{{n}} resultados",
+      "fused": "{{n}} fusionados",
+      "dedup": "dedup {{n}}",
+      "chars": "{{n}} carac.",
+      "tokens": "{{n}} tokens",
+      "throughput": "{{rate}} tok/s",
+      "copy": "copiar",
+      "copied": "copiado",
+      "model": "modelo",
+      "input": "entrada",
+      "output": "salida",
+      "toolCallsRequested": "{{n}} llamadas a herramientas",
+      "prefill": "prefill {{latency}}",
+      "kvCacheHit": "caché KV {{cached}}/{{total}} tok ({{pct}}%)",
+      "kvCacheMiss": "caché KV 0/{{total}} tok (fría)",
+      "helpSections": "{{included}} de {{candidates}} secciones de las guías",
+      "researchFailed": "{{n}} lotes fallaron"
+    },
+    "flow": {
+      "researchOn": "Modo research",
+      "researchRead": "leídos {{read}} de {{planned}} correos en {{batches}} lotes",
+      "researchFindings": "{{findings}} hallazgos de {{relevant}} correos",
+      "researchStopped": "cancelada por el usuario",
+      "keywords": "palabras clave",
+      "findings": "{{n}} hallazgos",
+      "kind": {
+        "router": "Router",
+        "planner": "Planner (LLM)",
+        "retrieval": "Recuperación RAG",
+        "help": "Ayuda de GGSMails",
+        "skill": "Skill",
+        "tool": "tool_call:",
+        "llmRound": "Ronda LLM {{n}}",
+        "answer": "Respuesta (LLM)",
+        "llmCall": "Llamada LLM",
+        "llmCallN": "Llamada LLM {{n}}/{{total}}",
+        "documentPart": "Lectura del documento, parte {{n}}/{{total}}",
+        "budget": "Presupuesto de contexto"
+      },
+      "section": {
+        "prompt": "prompt",
+        "output": "salida",
+        "details": "detalles"
+      },
+      "detail": {
+        "latency": "latencia",
+        "prefill": "prefill",
+        "kvCache": "caché KV",
+        "cache": "caché",
+        "toolCalls": "llamadas a herramientas",
+        "chars": "caracteres",
+        "hits": "resultados",
+        "route": "ruta",
+        "reason": "motivo",
+        "status": "estado"
+      },
+      "budget": {
+        "window": "ventana de {{n}} tokens",
+        "overflow": "aun así no cupo (~{{n}} tokens)",
+        "cut": {
+          "historySources": "correos de {{n}} preguntas anteriores omitidos",
+          "historyTurns": "{{n}} mensajes anteriores omitidos",
+          "openThread": "hilo abierto recortado a {{n}} caracteres",
+          "sourceExcerpts": "extractos recortados a {{n}} caracteres por correo",
+          "sourcesDropped": "{{n}} correos recuperados omitidos",
+          "toolResults": "{{n}} resultados de herramientas recortados en {{chars}} caracteres"
+        }
+      }
+    }
+  },
+  "sources": {
+    "title": "Fuentes",
+    "openEmail": "Abrir correo",
+    "emailCount": "{{count}} fuentes",
+    "emailCountOne": "1 fuente",
+    "showInList_other": "Ver {{count}} correos en la lista",
+    "showInList_many": "Ver {{count}} correos en la lista",
+    "showInList_one": "Ver en la lista de correos"
+  },
+  "citation": {
+    "label": "Cita {{n}}"
+  },
+  "errors": {
+    "noAiEnabled": "Activa la IA para usar el chat",
+    "noAccountSelected": "Selecciona primero una cuenta",
+    "loadFailed": "No se pudieron cargar las conversaciones"
+  },
+  "categoryDropdown": {
+    "searchLabel": "Buscar:",
+    "categoriesHeader": "Categorías",
+    "title": "En qué categorías de correo buscar",
+    "resetToPrimary": "Restablecer a Principal"
+  },
+  "intro": {
+    "title": "Chatea con tus correos",
+    "body": "Pregunta en lenguaje natural. El asistente recupera los correos más relevantes y fundamenta su respuesta en ellos, con citas en las que puedes hacer clic.",
+    "retrievalRestricted": "La recuperación se limita a {{categories}}. Cambia la selección en el desplegable del cuadro de chat."
+  },
+  "threadContext": {
+    "label": "Contexto del hilo de correo"
+  },
+  "panel": {
+    "title": "Chat",
+    "open": "Abrir panel de chat",
+    "close": "Cerrar panel de chat",
+    "expand": "Abrir vista completa del chat",
+    "resize": "Redimensionar el panel de chat",
+    "conversationPicker": "Cambiar de conversación",
+    "emptyHint": "Pregunta sobre el correo que tienes abierto, sobre cualquier cosa de tu bandeja, o sobre cómo hacer algo en GGSMails.",
+    "context": {
+      "using": "Usando como contexto",
+      "remove": "No usar este hilo como contexto",
+      "restore": "Usar el hilo abierto como contexto",
+      "noSubject": "(sin asunto)",
+      "hint": "Las respuestas se basan solo en este hilo. Quítalo para buscar en toda tu bandeja.",
+      "otherAccount": {
+        "label": "Este correo está en {{email}}",
+        "hint": "El chat responde desde otra cuenta, así que no puede leer este correo. Cambia de cuenta para preguntar por él.",
+        "action": "Cambiar"
+      },
+      "hintDocument": "Las respuestas usan el texto de este documento. Quítalo para preguntar por tu bandeja.",
+      "restoreDocument": "Usar el documento abierto como contexto"
+    },
+    "draft": {
+      "threadAndReply": "hilo + tu respuesta",
+      "reply": "tu respuesta",
+      "newEmail": "correo nuevo",
+      "hint": "Las respuestas usan el borrador que estás escribiendo. El chat nunca lo cambia: copia en él lo que quieras.",
+      "restore": "Usar el borrador como contexto",
+      "research": "El modo investigación lee tu buzón: el chat no ve este borrador."
+    },
+    "newChat": "Chat nuevo"
+  },
+  "conversations": {
+    "empty": "Aún no hay conversaciones.",
+    "confirmDelete": "¿Confirmar?",
+    "newChat": "Nuevo chat"
+  },
+  "unifiedScopeHint": "En la vista de todas las cuentas, el chat solo busca en {{email}}",
+  "accountPicker": {
+    "label": "Cuenta en la que busca este chat",
+    "hint": "El chat responde desde una sola cuenta a la vez. Al cambiarla se inicia una conversación nueva."
+  },
+  "research": {
+    "toggle": "Research",
+    "title": "Modo research: lee muchos más correos por lotes y redacta un análisis detallado. Más lento: puede tardar varios minutos. Se aplica solo al siguiente mensaje.",
+    "hint": "Siguiente mensaje: análisis en profundidad (más lento)",
+    "estimating": "Contando los correos que abarca esta investigación…",
+    "estimate": "Esta investigación leerá {{emails}} correos en {{batches}} lotes · unos {{time}}",
+    "estimateNone": "Ningún correo coincide con esta pregunta: no hay nada que investigar.",
+    "estimateFailed": "No se pudo estimar esta investigación: {{error}}",
+    "start": "Empezar investigación",
+    "cancel": "Cancelar",
+    "stop": "Cancelar investigación",
+    "stopping": "Cancelando…",
+    "filter": "Filtro",
+    "byMeaning": "Reunidos por significado (sin filtro)",
+    "field": {
+      "from": "De",
+      "to": "Para",
+      "with": "Con",
+      "subject": "Asunto",
+      "query": "Palabras",
+      "intent": "Tipo",
+      "topic": "Tema",
+      "since": "Desde",
+      "until": "Hasta",
+      "unread": "Solo no leídos"
+    },
+    "mode": {
+      "list": "Respuesta: lista de todas las coincidencias — sin informe redactado, más rápido",
+      "count": "Respuesta: el número exacto y la lista — sin informe redactado, más rápido",
+      "analysis": "Respuesta: un informe redactado a partir de todas las coincidencias"
+    },
+    "exit": {
+      "title": "Investigación en curso",
+      "body": "Una investigación del chat sigue leyendo tus correos. Si sales ahora se perderá y su respuesta quedará vacía.",
+      "keep": "Seguir investigando",
+      "quit": "Salir igualmente"
+    },
+    "statusBar": "Chat: investigación en curso… ({{step}})",
+    "matchesSoFar": "{{n}} coincidencias hasta ahora — las últimas:",
+    "threadEmails": "{{n}} correos"
+  }
+}

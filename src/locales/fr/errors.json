@@ -1,0 +1,90 @@
+{
+  "generic": "Une erreur s'est produite : {{message}}",
+  "unknown": "Une erreur inconnue est survenue",
+  "network": "Erreur réseau. Vérifiez votre connexion.",
+  "offline": "Vous êtes hors ligne. Certaines fonctions sont indisponibles.",
+  "database": "Erreur de base de données locale : {{message}}",
+  "auth": {
+    "expired": "Authentification expirée. Reconnectez-vous.",
+    "invalidCredentials": "Identifiants invalides.",
+    "providerRejected": "{{provider}} a refusé la connexion.",
+    "cancelled": "Connexion annulée."
+  },
+  "sync": {
+    "failed": "Échec de synchronisation : {{message}}",
+    "rateLimited": "{{provider}} a limité la synchronisation. Réessayez plus tard.",
+    "skippedOffline": "Synchronisation ignorée — hors ligne.",
+    "noAccount": "Aucun compte sélectionné."
+  },
+  "ai": {
+    "disabled": "L'IA est désactivée. Activez-la dans les Paramètres.",
+    "providerUnreachable": "Impossible de contacter le fournisseur d'IA.",
+    "modelMissing": "Le modèle sélectionné n'est pas disponible.",
+    "rateLimited": "Le fournisseur d'IA a limité la requête.",
+    "contextTooLong": "Le message dépasse la fenêtre de contexte du modèle."
+  },
+  "compose": {
+    "noRecipients": "Ajoutez au moins un destinataire avant d'envoyer.",
+    "smtpFailed": "Échec de l'envoi via SMTP : {{message}}",
+    "draftSaveFailed": "Impossible d'enregistrer le brouillon : {{message}}"
+  },
+  "account": {
+    "addFailed": "Impossible d'ajouter le compte : {{message}}",
+    "removeFailed": "Impossible de supprimer le compte : {{message}}",
+    "saveSettingsFailed": "Impossible d'enregistrer les paramètres du compte : {{message}}",
+    "imapTestFailed": "Échec du test IMAP : {{message}}"
+  },
+  "preferences": {
+    "loadFailed": "Impossible de charger la préférence : {{key}}",
+    "saveFailed": "Impossible d'enregistrer la préférence : {{key}}"
+  },
+  "codes": {
+    "auth": "Échec de l'authentification : {{detail}}",
+    "database": "Erreur de base de données locale. Consultez le panneau de sortie.",
+    "http": "Échec de la requête réseau. Consultez le panneau de sortie.",
+    "json": "Impossible de lire la réponse du serveur. Consultez le panneau de sortie.",
+    "oauth": "Erreur de connexion : {{detail}}",
+    "sync": "Échec de synchronisation : {{detail}}",
+    "keyring": "Erreur du trousseau. Consultez le panneau de sortie.",
+    "needs_reauth": "Authentification requise — reconnectez-vous.",
+    "calendar_permission_denied": "Ce compte n'a pas accordé l'autorisation d'accès au calendrier — reconnectez-vous et autorisez l'accès au calendrier.",
+    "not_found": "Introuvable : {{detail}}",
+    "read_only_calendar": "Ce calendrier est un abonnement en lecture seule : modifiez l’événement là où il est publié",
+    "invalid_input": "Entrée invalide : {{detail}}",
+    "ai": "Erreur d'IA : {{detail}}",
+    "ai_disabled": "L'IA est désactivée. Activez-la dans les Paramètres.",
+    "ai_data_policy": "Le modèle {{model}} n'est pas disponible avec la politique de données d'GGSMails. Choisissez un autre modèle dans Paramètres → IA.",
+    "ai_context_exceeded": "La requête est plus longue que la fenêtre de contexte avec laquelle le modèle est chargé. Chargez le modèle avec plus de contexte sur le serveur, ou réduisez la fenêtre de contexte dans Paramètres → IA.",
+    "io": "Erreur de fichier. Consultez le panneau de sortie.",
+    "budget_exceeded": "Budget d'IA dépassé : {{detail}}",
+    "cancelled": "Annulé.",
+    "attachment_confirmation_required": "« {{filename}} » nécessite votre confirmation avant d’être ouvert.",
+    "skill_no_frontmatter": "SKILL.md doit commencer par un bloc --- contenant name et description.",
+    "skill_unclosed_frontmatter": "Le bloc d'en-tête n'est jamais fermé par ---.",
+    "skill_fence_not_on_own_line": "Le --- qui ferme l'en-tête doit être sur sa propre ligne.",
+    "skill_invalid_frontmatter": "L'en-tête n'est pas du YAML valide : {{detail}}",
+    "skill_no_name": "L'en-tête n'a pas de name.",
+    "skill_empty_name": "Un skill a besoin d'un nom.",
+    "skill_invalid_name": "« {{name}} » n'est pas un nom de skill valide : utilisez des minuscules, des chiffres et des tirets simples.",
+    "skill_name_mismatch": "name: {{name}} doit correspondre au nom de son dossier {{folder}}.",
+    "skill_no_description": "L'en-tête n'a pas de description : dites ce que fait le skill et quand l'utiliser.",
+    "skill_description_too_long": "La description dépasse {{max}} caractères.",
+    "skill_no_body": "Le skill n'a pas d'instructions après l'en-tête.",
+    "skill_body_too_long": "Les instructions dépassent {{max}} caractères ; raccourcissez-les pour qu'elles tiennent dans le contexte du modèle.",
+    "skill_changed_on_disk": "{{name}}/SKILL.md a changé sur le disque depuis son ouverture. Rechargez-le avant d'enregistrer.",
+    "skill_already_exists": "Un skill nommé {{name}} existe déjà. Choisissez un autre nom.",
+    "no_archive_folder": "Ce compte n’a pas de dossier d’archives. Créez un dossier nommé « Archive » pour archiver vos e-mails.",
+    "outbox_not_pending": "Ce message est déjà en cours d’envoi et ne peut plus être modifié.",
+    "no_spam_folder": "Ce compte n’a pas de dossier de courrier indésirable où classer les spams.",
+    "expunge_not_safe": "Ce serveur de messagerie ne peut supprimer définitivement que tous les messages marqués pour suppression dans le dossier à la fois, et d’autres y sont marqués. Rien n’a été supprimé.",
+    "file_not_downloaded": "« {{filename}} » est encore dans iCloud (ou un autre dossier cloud) et ne s’est pas téléchargé à temps. Téléchargez-le dans le Finder et réessayez.",
+    "data_move_env_override": "Le dossier de données est fixé par EMAILOPS_DATA_DIR. Supprimez cette variable pour choisir un dossier dans l’application.",
+    "data_move_same_folder": "GGSMails conserve déjà ses données à cet endroit.",
+    "data_move_inside_current": "Le nouveau dossier ne peut pas se trouver dans le dossier de données actuel.",
+    "data_move_not_empty": "{{path}} contient déjà des fichiers. Choisissez un dossier vide, ou supprimez d’abord l’ancienne copie qui s’y trouve.",
+    "data_move_not_writable": "GGSMails ne peut pas écrire dans {{path}}.",
+    "data_move_not_enough_space": "Espace libre insuffisant : {{needed}} nécessaires, {{available}} disponibles.",
+    "data_move_copy_mismatch": "La copie dans {{path}} ne correspond pas à l’original ({{detail}}). Rien n’a été modifié.",
+    "data_move_background_work_running": "Les tâches en arrière-plan ne se sont pas arrêtées à temps : rien n’a été déplacé. Réessayez dans un instant. Redémarrez GGSMails pour reprendre la synchronisation."
+  }
+}

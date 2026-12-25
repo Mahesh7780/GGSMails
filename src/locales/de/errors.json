@@ -1,0 +1,90 @@
+{
+  "generic": "Etwas ist schiefgelaufen: {{message}}",
+  "unknown": "Ein unbekannter Fehler ist aufgetreten",
+  "network": "Netzwerkfehler. Prüfe deine Verbindung.",
+  "offline": "Du bist offline. Einige Funktionen sind nicht verfügbar.",
+  "database": "Fehler der lokalen Datenbank: {{message}}",
+  "auth": {
+    "expired": "Anmeldung ist abgelaufen. Melde dich erneut an.",
+    "invalidCredentials": "Ungültige Zugangsdaten.",
+    "providerRejected": "{{provider}} hat die Anmeldung abgelehnt.",
+    "cancelled": "Die Anmeldung wurde abgebrochen."
+  },
+  "sync": {
+    "failed": "Synchronisierung fehlgeschlagen: {{message}}",
+    "rateLimited": "{{provider}} hat die Synchronisierung gedrosselt. Versuch es später erneut.",
+    "skippedOffline": "Synchronisierung übersprungen — derzeit offline.",
+    "noAccount": "Es ist kein Konto ausgewählt."
+  },
+  "ai": {
+    "disabled": "Die KI ist deaktiviert. Aktiviere sie in den Einstellungen.",
+    "providerUnreachable": "Der KI-Anbieter konnte nicht erreicht werden.",
+    "modelMissing": "Das ausgewählte Modell ist nicht verfügbar.",
+    "rateLimited": "Der KI-Anbieter hat die Anfrage gedrosselt.",
+    "contextTooLong": "Die Nachricht überschreitet das Kontextfenster des Modells."
+  },
+  "compose": {
+    "noRecipients": "Füge vor dem Senden mindestens einen Empfänger hinzu.",
+    "smtpFailed": "Senden per SMTP fehlgeschlagen: {{message}}",
+    "draftSaveFailed": "Entwurf konnte nicht gespeichert werden: {{message}}"
+  },
+  "account": {
+    "addFailed": "Konto konnte nicht hinzugefügt werden: {{message}}",
+    "removeFailed": "Konto konnte nicht entfernt werden: {{message}}",
+    "saveSettingsFailed": "Konto-Einstellungen konnten nicht gespeichert werden: {{message}}",
+    "imapTestFailed": "IMAP-Test fehlgeschlagen: {{message}}"
+  },
+  "preferences": {
+    "loadFailed": "Einstellung konnte nicht geladen werden: {{key}}",
+    "saveFailed": "Einstellung konnte nicht gespeichert werden: {{key}}"
+  },
+  "codes": {
+    "auth": "Authentifizierung fehlgeschlagen: {{detail}}",
+    "database": "Fehler der lokalen Datenbank. Siehe Ausgabebereich.",
+    "http": "Netzwerkanfrage fehlgeschlagen. Siehe Ausgabebereich.",
+    "json": "Die Serverantwort konnte nicht gelesen werden. Siehe Ausgabebereich.",
+    "oauth": "Anmeldefehler: {{detail}}",
+    "sync": "Synchronisierung fehlgeschlagen: {{detail}}",
+    "keyring": "Schlüsselbund-Fehler. Siehe Ausgabebereich.",
+    "needs_reauth": "Authentifizierung erforderlich — melde dich erneut an.",
+    "calendar_permission_denied": "Dieses Konto hat keine Kalender-Berechtigung erteilt — melde dich erneut an und erlaube den Kalenderzugriff.",
+    "not_found": "Nicht gefunden: {{detail}}",
+    "read_only_calendar": "Dieser Kalender ist ein schreibgeschütztes Abonnement – ändere den Termin dort, wo er veröffentlicht ist",
+    "invalid_input": "Ungültige Eingabe: {{detail}}",
+    "ai": "KI-Fehler: {{detail}}",
+    "ai_disabled": "Die KI ist deaktiviert. Aktiviere sie in den Einstellungen.",
+    "ai_data_policy": "Das Modell {{model}} ist mit der Datenrichtlinie von GGSMails nicht verfügbar. Wähle in den Einstellungen → KI ein anderes Modell.",
+    "ai_context_exceeded": "Die Anfrage ist länger als das Kontextfenster, mit dem das Modell geladen ist. Lade das Modell auf dem Server mit mehr Kontext oder verringere das Kontextfenster in Einstellungen → KI.",
+    "io": "Dateifehler. Siehe Ausgabebereich.",
+    "budget_exceeded": "KI-Budget überschritten: {{detail}}",
+    "cancelled": "Abgebrochen.",
+    "attachment_confirmation_required": "„{{filename}}“ muss vor dem Öffnen bestätigt werden.",
+    "skill_no_frontmatter": "SKILL.md muss mit einem ---Block beginnen, der name und description enthält.",
+    "skill_unclosed_frontmatter": "Der Frontmatter-Block wird nie mit --- geschlossen.",
+    "skill_fence_not_on_own_line": "Das schließende --- des Frontmatters muss in einer eigenen Zeile stehen.",
+    "skill_invalid_frontmatter": "Das Frontmatter ist kein gültiges YAML: {{detail}}",
+    "skill_no_name": "Das Frontmatter hat kein name.",
+    "skill_empty_name": "Ein Skill braucht einen Namen.",
+    "skill_invalid_name": "„{{name}}“ ist kein gültiger Skill-Name: Verwende Kleinbuchstaben, Ziffern und einzelne Bindestriche.",
+    "skill_name_mismatch": "name: {{name}} muss dem Ordnernamen {{folder}} entsprechen.",
+    "skill_no_description": "Das Frontmatter hat keine description – beschreibe, was der Skill tut und wann er genutzt wird.",
+    "skill_description_too_long": "Die Beschreibung ist länger als {{max}} Zeichen.",
+    "skill_no_body": "Der Skill hat nach dem Frontmatter keine Anweisungen.",
+    "skill_body_too_long": "Die Anweisungen sind länger als {{max}} Zeichen; kürze sie, damit sie in den Kontext des Modells passen.",
+    "skill_changed_on_disk": "{{name}}/SKILL.md wurde seit dem Öffnen auf der Festplatte geändert. Lade die Datei neu, bevor du speicherst.",
+    "skill_already_exists": "Ein Skill namens {{name}} existiert bereits. Wähle einen anderen Namen.",
+    "no_archive_folder": "Dieses Konto hat keinen Archivordner. Legen Sie einen Ordner namens „Archive“ an, um E-Mails zu archivieren.",
+    "outbox_not_pending": "Diese Nachricht wird bereits gesendet und kann nicht mehr geändert werden.",
+    "no_spam_folder": "Dieses Konto hat keinen Junk-Ordner, in dem Spam abgelegt werden kann.",
+    "expunge_not_safe": "Dieser Mailserver kann nur alle zum Löschen markierten Nachrichten des Ordners auf einmal endgültig löschen, und dort sind noch andere markiert. Es wurde nichts gelöscht.",
+    "file_not_downloaded": "„{{filename}}“ liegt noch in iCloud (oder einem anderen Cloud-Ordner) und wurde nicht rechtzeitig geladen. Laden Sie die Datei im Finder herunter und versuchen Sie es erneut.",
+    "data_move_env_override": "Der Datenordner wird durch EMAILOPS_DATA_DIR festgelegt. Entferne die Variable, um in der App einen Ordner zu wählen.",
+    "data_move_same_folder": "GGSMails speichert seine Daten bereits dort.",
+    "data_move_inside_current": "Der neue Ordner darf nicht im aktuellen Datenordner liegen.",
+    "data_move_not_empty": "{{path}} enthält bereits Dateien. Wähle einen leeren Ordner oder lösche zuerst die alte Kopie dort.",
+    "data_move_not_writable": "GGSMails kann nicht nach {{path}} schreiben.",
+    "data_move_not_enough_space": "Nicht genug freier Speicher: {{needed}} benötigt, {{available}} verfügbar.",
+    "data_move_copy_mismatch": "Die Kopie in {{path}} stimmt nicht mit dem Original überein ({{detail}}). Es wurde nichts geändert.",
+    "data_move_background_work_running": "Die Hintergrundarbeit wurde nicht rechtzeitig beendet, daher wurde nichts verschoben. Versuche es gleich noch einmal. Starte GGSMails neu, um die Synchronisierung fortzusetzen."
+  }
+}

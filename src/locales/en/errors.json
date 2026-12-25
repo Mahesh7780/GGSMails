@@ -1,0 +1,90 @@
+{
+  "generic": "Something went wrong: {{message}}",
+  "unknown": "An unknown error occurred",
+  "network": "Network error. Check your connection.",
+  "offline": "You are offline. Some features are unavailable.",
+  "database": "Local database error: {{message}}",
+  "auth": {
+    "expired": "Authentication expired. Sign in again.",
+    "invalidCredentials": "Invalid credentials.",
+    "providerRejected": "{{provider}} rejected the sign-in attempt.",
+    "cancelled": "Sign-in was cancelled."
+  },
+  "sync": {
+    "failed": "Sync failed: {{message}}",
+    "rateLimited": "{{provider}} rate-limited the sync. Try again later.",
+    "skippedOffline": "Sync skipped — currently offline.",
+    "noAccount": "No account is selected."
+  },
+  "ai": {
+    "disabled": "AI is disabled. Enable it in Settings.",
+    "providerUnreachable": "Could not reach the AI provider.",
+    "modelMissing": "Selected model is not available.",
+    "rateLimited": "AI provider rate-limited the request.",
+    "contextTooLong": "Message is too long for the model's context window."
+  },
+  "compose": {
+    "noRecipients": "Add at least one recipient before sending.",
+    "smtpFailed": "Could not send via SMTP: {{message}}",
+    "draftSaveFailed": "Could not save draft: {{message}}"
+  },
+  "account": {
+    "addFailed": "Could not add account: {{message}}",
+    "removeFailed": "Could not remove account: {{message}}",
+    "saveSettingsFailed": "Could not save account settings: {{message}}",
+    "imapTestFailed": "IMAP test failed: {{message}}"
+  },
+  "preferences": {
+    "loadFailed": "Could not load preference: {{key}}",
+    "saveFailed": "Could not save preference: {{key}}"
+  },
+  "codes": {
+    "auth": "Authentication failed: {{detail}}",
+    "database": "Local database error. See the Output panel.",
+    "http": "Network request failed. See the Output panel.",
+    "json": "Could not read the server response. See the Output panel.",
+    "oauth": "Sign-in error: {{detail}}",
+    "sync": "Sync failed: {{detail}}",
+    "keyring": "Keychain error. See the Output panel.",
+    "needs_reauth": "Authentication required — please sign in again.",
+    "calendar_permission_denied": "This account has not granted calendar permission — sign in again and allow calendar access.",
+    "not_found": "Not found: {{detail}}",
+    "read_only_calendar": "This calendar is a read-only subscription — change the event where it is published",
+    "invalid_input": "Invalid input: {{detail}}",
+    "ai": "AI error: {{detail}}",
+    "ai_disabled": "AI is disabled. Enable it in Settings.",
+    "ai_data_policy": "The model {{model}} is not available under GGSMails' data policy. Choose another model in Settings → AI.",
+    "ai_context_exceeded": "The request is longer than the context window the model is loaded with. Load the model with more context on the server, or lower the context window in Settings → AI.",
+    "io": "File error. See the Output panel.",
+    "budget_exceeded": "AI budget exceeded: {{detail}}",
+    "cancelled": "Cancelled.",
+    "attachment_confirmation_required": "“{{filename}}” needs your confirmation before it is opened.",
+    "skill_no_frontmatter": "SKILL.md must start with a --- block holding name and description.",
+    "skill_unclosed_frontmatter": "The frontmatter block is never closed with ---.",
+    "skill_fence_not_on_own_line": "The closing --- of the frontmatter must be on its own line.",
+    "skill_invalid_frontmatter": "The frontmatter is not valid YAML: {{detail}}",
+    "skill_no_name": "The frontmatter has no name.",
+    "skill_empty_name": "A skill needs a name.",
+    "skill_invalid_name": "\"{{name}}\" is not a valid skill name: use lowercase letters, digits and single hyphens.",
+    "skill_name_mismatch": "name: {{name}} must match its folder name {{folder}}.",
+    "skill_no_description": "The frontmatter has no description — say what the skill does and when to use it.",
+    "skill_description_too_long": "The description is longer than {{max}} characters.",
+    "skill_no_body": "The skill has no instructions after the frontmatter.",
+    "skill_body_too_long": "The instructions are longer than {{max}} characters; shorten them so they fit the model's context.",
+    "skill_changed_on_disk": "{{name}}/SKILL.md changed on disk since you opened it. Reload it before saving.",
+    "skill_already_exists": "A skill named {{name}} already exists. Pick another name.",
+    "no_archive_folder": "This account has no Archive folder. Create a folder named “Archive” to archive mail.",
+    "outbox_not_pending": "This message is already being sent and can no longer be changed.",
+    "no_spam_folder": "This account has no Junk folder to file spam in.",
+    "expunge_not_safe": "This mail server can only delete forever every message marked for deletion in the folder at once, and other messages there are marked too. Nothing was deleted.",
+    "file_not_downloaded": "“{{filename}}” is still in iCloud (or another cloud folder) and did not download in time. Download it in Finder and try again.",
+    "data_move_env_override": "The data folder is set by EMAILOPS_DATA_DIR. Unset it to choose a folder in the app.",
+    "data_move_same_folder": "GGSMails already keeps its data there.",
+    "data_move_inside_current": "The new folder cannot be inside the current data folder.",
+    "data_move_not_empty": "{{path}} already has files in it. Choose an empty folder, or delete the old copy there first.",
+    "data_move_not_writable": "GGSMails cannot write to {{path}}.",
+    "data_move_not_enough_space": "Not enough free space there: {{needed}} needed, {{available}} available.",
+    "data_move_copy_mismatch": "The copy in {{path}} does not match the original ({{detail}}). Nothing was changed.",
+    "data_move_background_work_running": "Background work did not stop in time, so nothing was moved. Try again in a moment. Restart GGSMails to resume syncing."
+  }
+}

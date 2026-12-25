@@ -1,0 +1,368 @@
+{
+  "title": "Discussion",
+  "newConversation": "Nouvelle conversation",
+  "renameConversation": "Renommer la conversation",
+  "deleteConversation": "Supprimer la conversation",
+  "deleteConfirm": "Supprimer cette conversation ? Cette action est irréversible.",
+  "emptyState": {
+    "title": "Posez n'importe quelle question sur votre boîte",
+    "hint": "Essayez « résume mes courriels non lus de la semaine » ou « rédige une réponse à mon dernier message de {{sender}} ».",
+    "askToStart": "Posez une question sur vos courriels pour commencer.",
+    "askThreadToStart": "Posez une question sur ce fil de courriels pour commencer."
+  },
+  "input": {
+    "placeholder": "Envoyer un message…",
+    "placeholderEmails": "Posez une question sur vos e-mails… (Entrée pour envoyer, Maj+Entrée pour un saut de ligne)",
+    "waitingReply": "En attente de la réponse…",
+    "send": "Envoyer",
+    "stop": "Arrêter la génération",
+    "regenerate": "Régénérer",
+    "categoryFilter": "Filtrer par catégorie",
+    "attachContext": "Joindre du contexte"
+  },
+  "noAccount": "Sélectionnez un compte pour commencer à discuter avec vos e-mails.",
+  "shortcuts": {
+    "today": {
+      "label": "Résumé du jour",
+      "prompt": "Résume les e-mails que j'ai reçus aujourd'hui. Présente-les sous forme de tableau markdown avec les colonnes | Expéditeur | Objet | Heure | Urgence | Résumé |, triés par urgence. Cite chaque e-mail avec son numéro de référence. Termine par un court paragraphe mettant en avant les points les plus importants de la journée."
+    },
+    "pending": {
+      "label": "À traiter",
+      "prompt": "Identifie les e-mails qui requièrent ma réponse ou une action. Présente-les dans un tableau markdown avec les colonnes | Expéditeur | Objet | Demande | Échéance | Priorité |, triés par priorité (haute → basse). Inclus les citations correspondantes. Termine par une recommandation brève et bienveillante sur l'ordre dans lequel commencer."
+    },
+    "thisWeek": {
+      "label": "Cette semaine",
+      "prompt": "Résume les e-mails les plus importants de cette semaine. Utilise un tableau markdown avec les colonnes | Jour | Expéditeur | Objet | Sujet | Action suggérée |, triés chronologiquement. Cite chaque entrée. Termine par deux ou trois phrases sur les thèmes dominants de la semaine."
+    },
+    "unread": {
+      "label": "Non lus",
+      "prompt": "Montre-moi les e-mails non lus les plus pertinents. Format : tableau markdown avec les colonnes | Expéditeur | Objet | Catégorie | Pourquoi c'est important | Urgence |. Trie par urgence décroissante et inclus les citations. Termine par une suggestion brève et courtoise sur ceux qu'il vaut la peine d'ouvrir en premier."
+    },
+    "clients": {
+      "label": "Clients",
+      "prompt": "Passe en revue les e-mails récents des clients et signale ceux qui nécessitent une attention. Utilise un tableau markdown avec les colonnes | Client | Objet | Type (demande / réclamation / opportunité) | Ce qu'il attend de moi | Urgence |, triés par urgence. Cite chaque ligne. Termine par un court conseil sur la prochaine étape pour chaque client clé."
+    },
+    "draft": {
+      "label": "Rédige un brouillon",
+      "prompt": "Rédige un brouillon pour "
+    }
+  },
+  "starters": {
+    "title": "Demandes suggérées",
+    "somethingElse": "Autre chose…",
+    "reply": {
+      "label": "Sans réponse : {{name}} — « {{subject}} »",
+      "prompt": "Dans « {{subject}} », {{name}} a écrit en dernier et je n’ai pas répondu. Attend-on quelque chose de moi ? Si oui, quoi et pour quand ?"
+    },
+    "sender": {
+      "label": "Qu’est-ce que {{name}} m’a écrit ?",
+      "prompt": "Qu’est-ce que {{name}} m’a écrit récemment ? Résume chaque e-mail en une ligne et cite-le."
+    },
+    "thread": {
+      "label": "Résumer « {{subject}} »",
+      "prompt": "Résume le fil « {{subject}} » et dis-moi si quelque chose y attend une action de ma part."
+    },
+    "openThread": {
+      "summary": {
+        "label": "Résumer ce fil",
+        "prompt": "Résume ce fil : qui y participe, ce qui a été convenu et ce qui reste en suspens."
+      },
+      "asks": {
+        "label": "Qu’attend-on de moi ici ?",
+        "prompt": "Qu’attend-on de moi dans ce fil, et pour quand ?"
+      },
+      "reply": {
+        "label": "Rédiger une réponse",
+        "prompt": "Rédige une réponse à ce fil qui "
+      }
+    },
+    "openDocument": {
+      "summary": {
+        "label": "Résumer ce document",
+        "prompt": "Résume ce document : de quoi il s'agit, qui l'envoie, et ses dates et montants clés."
+      },
+      "keyPoints": {
+        "label": "Points clés, dates et montants",
+        "prompt": "Liste les points clés, les dates et les montants de ce document."
+      },
+      "ask": {
+        "label": "Poser une question sur ce document",
+        "prompt": "À propos de ce document : "
+      }
+    }
+  },
+  "message": {
+    "user": "Vous",
+    "assistant": "Assistant",
+    "system": "Système",
+    "copy": "Copier le message",
+    "copied": "Copié",
+    "thinking": "Réflexion…",
+    "streaming": "Génération…",
+    "stopped": "Génération arrêtée",
+    "error": "Une erreur s'est produite",
+    "retry": "Réessayer",
+    "wrong": "Cette réponse n'est pas correcte",
+    "wrongPrompt": "Qu'est-ce qui n'allait pas ?",
+    "wrongPlaceholder": "Aidez le modèle à mieux faire — p. ex. ces e-mails datent de septembre, pas d’août",
+    "wrongSubmit": "Réessayer",
+    "rejected": "Marquée comme incorrecte — nouvelle tentative ci-dessous.",
+    "budgetNotice": "Une partie des e-mails sur lesquels repose cette réponse a été raccourcie pour tenir dans la fenêtre de contexte du modèle ; des détails peuvent manquer.",
+    "budgetOverflow": "Cette conversation ne tient plus dans la fenêtre de contexte du modèle ; la réponse a pu perdre des instructions ou du contexte.",
+    "budgetSettings": "Paramètres IA",
+    "answerTruncated": "Cette réponse a été coupée car elle a atteint la limite de longueur du modèle."
+  },
+  "processing": {
+    "queued": "En attente de la fin d’une autre tâche d’IA…",
+    "routing": "Routage…",
+    "retrieving": "Récupération des courriels…",
+    "searchingContacts": "Recherche de contacts…",
+    "searchingEmails": "Recherche de courriels…",
+    "retrievingEmail": "Récupération du courriel…",
+    "generatingDraft": "Génération du brouillon…",
+    "runningTools": "Traitement de la requête…",
+    "researching": "Recherche en cours…",
+    "readingDocument": "Lecture du document complet…",
+    "research": {
+      "gathering": "Recherche : collecte des e-mails…",
+      "reading": "Recherche : lecture des e-mails {{read}}/{{total}} (lot {{batch}}/{{batches}})…",
+      "condensing": "Recherche : fusion des notes {{batch}}/{{batches}}…",
+      "writing": "Recherche : rédaction du rapport à partir de {{total}} e-mails…",
+      "remaining": " · reste ~{{time}}"
+    },
+    "generating": "Génération…",
+    "cancel": "Annuler",
+    "cancelling": "Annulation…"
+  },
+  "reasoning": {
+    "show": "Afficher le raisonnement",
+    "hide": "Masquer le raisonnement",
+    "label": "Raisonnement",
+    "trace": {
+      "arguments": "arguments",
+      "tool": "outil :",
+      "resultPreview": "résultat (aperçu)",
+      "failed": "· échec",
+      "devOnly": "· (capture du prompt uniquement en version de développement)",
+      "vectorFallback": "(repli vectoriel actif)",
+      "route": "Route",
+      "workflow": "Flux",
+      "toolCallDetails": "Détails des appels d'outils",
+      "retrievalDetail": "Détail de la récupération",
+      "routeMode": {
+        "rag_first": "cherche d'abord dans la boîte",
+        "tools_first": "sans recherche préalable dans la boîte"
+      },
+      "routeDecidedBy": "décidé par {{who}}",
+      "classifier": {
+        "heuristic": "une règle de mots-clés",
+        "heuristic_followup": "la question précédente (suite)",
+        "planner": "le planificateur de requêtes",
+        "forced": "un réglage fixe",
+        "ambient": "l'e-mail ouvert",
+        "llm": "le modèle"
+      },
+      "phase": {
+        "toolRound": "LLM · tour d'outils {{n}}",
+        "planner": "LLM · planificateur",
+        "finalStream": "LLM · réponse finale",
+        "llmCall": "Appel au LLM"
+      },
+      "step": {
+        "embedding": "Embedding",
+        "vectorSearch": "Recherche vectorielle",
+        "ftsSearch": "Recherche FTS",
+        "fetchMetadata": "Récupérer les métadonnées",
+        "threadExpansion": "Expansion du fil",
+        "helpDocs": "Aide GGSMails",
+        "rag": "Recherche RAG",
+        "research": "Recherche"
+      },
+      "noCalls": "aucun appel",
+      "fallbackSkipped": "repli (ignoré)",
+      "categories": "catégories",
+      "hits": "{{n}} résultats",
+      "fused": "{{n}} fusionnés",
+      "dedup": "dédup {{n}}",
+      "chars": "{{n}} carac.",
+      "tokens": "{{n}} tokens",
+      "throughput": "{{rate}} tok/s",
+      "copy": "copier",
+      "copied": "copié",
+      "model": "modèle",
+      "input": "entrée",
+      "output": "sortie",
+      "toolCallsRequested": "{{n}} appels d'outils",
+      "prefill": "prefill {{latency}}",
+      "kvCacheHit": "cache KV {{cached}}/{{total}} tok ({{pct}} %)",
+      "kvCacheMiss": "cache KV 0/{{total}} tok (froid)",
+      "helpSections": "{{included}} sur {{candidates}} sections des guides",
+      "researchFailed": "{{n}} lots en échec"
+    },
+    "flow": {
+      "researchOn": "Mode recherche",
+      "researchRead": "{{read}} e-mails lus sur {{planned}} en {{batches}} lots",
+      "researchFindings": "{{findings}} constats issus de {{relevant}} e-mails",
+      "researchStopped": "annulée par l'utilisateur",
+      "keywords": "mots-clés",
+      "findings": "{{n}} constats",
+      "kind": {
+        "router": "Routeur",
+        "planner": "Planificateur (LLM)",
+        "retrieval": "Récupération RAG",
+        "help": "Aide GGSMails",
+        "skill": "Skill",
+        "tool": "tool_call:",
+        "llmRound": "Tour LLM {{n}}",
+        "answer": "Réponse (LLM)",
+        "llmCall": "Appel LLM",
+        "llmCallN": "Appel LLM {{n}}/{{total}}",
+        "documentPart": "Lecture du document, partie {{n}}/{{total}}",
+        "budget": "Budget de contexte"
+      },
+      "section": {
+        "prompt": "prompt",
+        "output": "sortie",
+        "details": "détails"
+      },
+      "detail": {
+        "latency": "latence",
+        "prefill": "prefill",
+        "kvCache": "cache KV",
+        "cache": "cache",
+        "toolCalls": "appels d'outils",
+        "chars": "caractères",
+        "hits": "résultats",
+        "route": "route",
+        "reason": "raison",
+        "status": "état"
+      },
+      "budget": {
+        "window": "fenêtre de {{n}} tokens",
+        "overflow": "ne tenait toujours pas (~{{n}} tokens)",
+        "cut": {
+          "historySources": "e-mails de {{n}} questions précédentes omis",
+          "historyTurns": "{{n}} messages précédents omis",
+          "openThread": "fil ouvert réduit à {{n}} caractères",
+          "sourceExcerpts": "extraits réduits à {{n}} caractères par e-mail",
+          "sourcesDropped": "{{n}} e-mails récupérés omis",
+          "toolResults": "{{n}} résultats d'outils réduits de {{chars}} caractères"
+        }
+      }
+    }
+  },
+  "sources": {
+    "title": "Sources",
+    "openEmail": "Ouvrir le courriel",
+    "emailCount": "{{count}} sources",
+    "emailCountOne": "1 source",
+    "showInList_other": "Afficher {{count}} e-mails dans la liste",
+    "showInList_many": "Afficher {{count}} e-mails dans la liste",
+    "showInList_one": "Afficher dans la liste des e-mails"
+  },
+  "citation": {
+    "label": "Citation {{n}}"
+  },
+  "errors": {
+    "noAiEnabled": "Activez l'IA pour utiliser la discussion",
+    "noAccountSelected": "Sélectionnez d'abord un compte",
+    "loadFailed": "Impossible de charger les conversations"
+  },
+  "categoryDropdown": {
+    "searchLabel": "Rechercher :",
+    "categoriesHeader": "Catégories",
+    "title": "Dans quelles catégories de courriels rechercher",
+    "resetToPrimary": "Réinitialiser sur Principale"
+  },
+  "intro": {
+    "title": "Discutez avec vos courriels",
+    "body": "Posez vos questions en langage naturel. L'assistant récupère les courriels les plus pertinents et fonde sa réponse sur eux, avec des citations cliquables.",
+    "retrievalRestricted": "La recherche est limitée à {{categories}}. Modifiez la sélection dans le menu déroulant du champ de chat."
+  },
+  "threadContext": {
+    "label": "Contexte du fil de courriels"
+  },
+  "panel": {
+    "title": "Chat",
+    "open": "Ouvrir le panneau de chat",
+    "close": "Fermer le panneau de chat",
+    "expand": "Ouvrir la vue complète du chat",
+    "resize": "Redimensionner le panneau de chat",
+    "conversationPicker": "Changer de conversation",
+    "emptyHint": "Posez une question sur le courriel ouvert, sur n'importe quoi dans votre boîte, ou sur comment faire quelque chose dans GGSMails.",
+    "context": {
+      "using": "Utilisé comme contexte",
+      "remove": "Ne pas utiliser ce fil comme contexte",
+      "restore": "Utiliser le fil ouvert comme contexte",
+      "noSubject": "(sans objet)",
+      "hint": "Les réponses s'appuient uniquement sur ce fil. Retirez-le pour chercher dans toute votre boîte.",
+      "otherAccount": {
+        "label": "Cet e-mail est dans {{email}}",
+        "hint": "La discussion répond depuis un autre compte et ne peut donc pas lire cet e-mail. Changez de compte pour poser des questions dessus.",
+        "action": "Changer"
+      },
+      "hintDocument": "Les réponses s'appuient sur le texte de ce document. Retirez-le pour interroger votre boîte.",
+      "restoreDocument": "Utiliser le document ouvert comme contexte"
+    },
+    "draft": {
+      "threadAndReply": "fil + votre réponse",
+      "reply": "votre réponse",
+      "newEmail": "nouvel e-mail",
+      "hint": "Les réponses s'appuient sur le brouillon que vous rédigez. Le chat ne le modifie jamais : copiez-y ce que vous voulez.",
+      "restore": "Utiliser le brouillon comme contexte",
+      "research": "Le mode recherche lit votre boîte : le chat ne voit pas ce brouillon."
+    },
+    "newChat": "Nouveau chat"
+  },
+  "conversations": {
+    "empty": "Aucune conversation pour le moment.",
+    "confirmDelete": "Confirmer ?",
+    "newChat": "Nouvelle discussion"
+  },
+  "unifiedScopeHint": "Dans la vue tous les comptes, le chat ne recherche que dans {{email}}",
+  "accountPicker": {
+    "label": "Compte dans lequel cette discussion recherche",
+    "hint": "La discussion répond à partir d'un seul compte à la fois. En changer démarre une nouvelle conversation."
+  },
+  "research": {
+    "toggle": "Recherche",
+    "title": "Mode recherche : lit beaucoup plus d'e-mails par lots et rédige une analyse détaillée. Plus lent — peut prendre plusieurs minutes. S'applique uniquement au prochain message.",
+    "hint": "Prochain message : analyse approfondie (plus lente)",
+    "estimating": "Comptage des e-mails couverts par cette recherche…",
+    "estimate": "Cette recherche lira {{emails}} e-mails en {{batches}} lots · environ {{time}}",
+    "estimateNone": "Aucun e-mail ne correspond à cette question — rien à rechercher.",
+    "estimateFailed": "Impossible d'estimer cette recherche : {{error}}",
+    "start": "Lancer la recherche",
+    "cancel": "Annuler",
+    "stop": "Annuler la recherche",
+    "stopping": "Annulation…",
+    "filter": "Filtre",
+    "byMeaning": "Rassemblés par le sens (sans filtre)",
+    "field": {
+      "from": "De",
+      "to": "À",
+      "with": "Avec",
+      "subject": "Objet",
+      "query": "Mots",
+      "intent": "Type",
+      "topic": "Sujet",
+      "since": "Depuis",
+      "until": "Jusqu'au",
+      "unread": "Non lus uniquement"
+    },
+    "mode": {
+      "list": "Réponse : la liste de tous les résultats — sans rapport rédigé, plus rapide",
+      "count": "Réponse : le nombre exact et la liste — sans rapport rédigé, plus rapide",
+      "analysis": "Réponse : un rapport rédigé à partir de tous les résultats"
+    },
+    "exit": {
+      "title": "Recherche en cours",
+      "body": "Une recherche du chat lit encore vos e-mails. Si vous quittez maintenant, elle sera perdue et sa réponse restera vide.",
+      "keep": "Continuer la recherche",
+      "quit": "Quitter quand même"
+    },
+    "statusBar": "Chat : recherche en cours… ({{step}})",
+    "matchesSoFar": "{{n}} correspondances jusqu'ici — les dernières :",
+    "threadEmails": "{{n}} e-mails"
+  }
+}

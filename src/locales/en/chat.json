@@ -1,0 +1,368 @@
+{
+  "title": "Chat",
+  "newConversation": "New conversation",
+  "renameConversation": "Rename conversation",
+  "deleteConversation": "Delete conversation",
+  "deleteConfirm": "Delete this conversation? This cannot be undone.",
+  "emptyState": {
+    "title": "Ask anything about your inbox",
+    "hint": "Try \"summarise unread emails from this week\" or \"draft a reply to my last message from {{sender}}\".",
+    "askToStart": "Ask a question about your emails to get started.",
+    "askThreadToStart": "Ask a question about this email thread to get started."
+  },
+  "input": {
+    "placeholder": "Send a message…",
+    "placeholderEmails": "Ask about your emails… (Enter to send, Shift+Enter for newline)",
+    "waitingReply": "Waiting for reply…",
+    "send": "Send",
+    "stop": "Stop generating",
+    "regenerate": "Regenerate",
+    "categoryFilter": "Filter by category",
+    "attachContext": "Attach context"
+  },
+  "noAccount": "Select an account to start chatting with your emails.",
+  "shortcuts": {
+    "today": {
+      "label": "Today's summary",
+      "prompt": "Summarise the emails I've received today. Format it as a markdown table with the columns | Sender | Subject | Time | Urgency | Summary |, sorted by urgency. Cite each email with its reference number. End with a short paragraph highlighting the most important things of the day."
+    },
+    "pending": {
+      "label": "To-dos",
+      "prompt": "Identify the emails that need my reply or action. Present them in a markdown table with the columns | Sender | Subject | What they ask | Deadline | Priority |, sorted by priority (high → low). Include the relevant citations. Close with a short, friendly recommendation on where to start."
+    },
+    "thisWeek": {
+      "label": "This week",
+      "prompt": "Summarise the most important emails of this week. Use a markdown table with the columns | Day | Sender | Subject | Topic | Suggested action |, sorted chronologically. Cite each entry. End with two or three sentences on the week's dominant topics."
+    },
+    "unread": {
+      "label": "Unread",
+      "prompt": "Show me the most relevant unread emails. Format: a markdown table with the columns | Sender | Subject | Category | Why it matters | Urgency |. Sort by descending urgency and include the citations. Close with a short, polite suggestion on which ones are worth opening first."
+    },
+    "clients": {
+      "label": "Clients",
+      "prompt": "Review recent client emails and flag the ones that need attention. Use a markdown table with the columns | Client | Subject | Type (enquiry / complaint / opportunity) | What they expect from me | Urgency |, sorted by urgency. Cite each row. End with a short tip on the next step for each key client."
+    },
+    "draft": {
+      "label": "Write a draft",
+      "prompt": "Write a draft for "
+    }
+  },
+  "starters": {
+    "title": "Suggested requests",
+    "somethingElse": "Something else…",
+    "reply": {
+      "label": "Unanswered: {{name}} — “{{subject}}”",
+      "prompt": "In “{{subject}}”, {{name}} wrote last and I haven't answered. Do they need anything from me? If so, what and by when?"
+    },
+    "sender": {
+      "label": "What has {{name}} written to me?",
+      "prompt": "What has {{name}} written to me recently? Summarise each email in one line and cite it."
+    },
+    "thread": {
+      "label": "Summarise “{{subject}}”",
+      "prompt": "Summarise the thread “{{subject}}” and tell me whether anything in it is waiting on me."
+    },
+    "openThread": {
+      "summary": {
+        "label": "Summarise this thread",
+        "prompt": "Summarise this thread: who is involved, what has been agreed and what is still open."
+      },
+      "asks": {
+        "label": "What do they need from me here?",
+        "prompt": "What is being asked of me in this thread, and by when?"
+      },
+      "reply": {
+        "label": "Draft a reply",
+        "prompt": "Draft a reply to this thread that "
+      }
+    },
+    "openDocument": {
+      "summary": {
+        "label": "Summarise this document",
+        "prompt": "Summarise this document: what it is, who it is from, and its key dates and amounts."
+      },
+      "keyPoints": {
+        "label": "Key points, dates and amounts",
+        "prompt": "List the key points, dates and amounts in this document."
+      },
+      "ask": {
+        "label": "Ask about this document",
+        "prompt": "About this document: "
+      }
+    }
+  },
+  "message": {
+    "user": "You",
+    "assistant": "Assistant",
+    "system": "System",
+    "copy": "Copy message",
+    "copied": "Copied",
+    "thinking": "Thinking…",
+    "streaming": "Generating…",
+    "stopped": "Generation stopped",
+    "error": "Something went wrong",
+    "retry": "Retry",
+    "wrong": "This answer isn't right",
+    "wrongPrompt": "What was wrong with it?",
+    "wrongPlaceholder": "Help the model do better — e.g. those emails are from September, not August",
+    "wrongSubmit": "Try again",
+    "rejected": "Marked as wrong — retried below.",
+    "budgetNotice": "Some of the emails behind this answer were shortened to fit the model's context window, so details may be missing.",
+    "budgetOverflow": "This conversation no longer fits the model's context window, so the answer may have missed instructions or context.",
+    "budgetSettings": "AI settings",
+    "answerTruncated": "This answer was cut off because it reached the model's length limit."
+  },
+  "processing": {
+    "queued": "Waiting for other AI work to finish…",
+    "routing": "Routing…",
+    "retrieving": "Retrieving emails…",
+    "searchingContacts": "Searching contacts…",
+    "searchingEmails": "Searching emails…",
+    "retrievingEmail": "Retrieving email…",
+    "generatingDraft": "Generating draft…",
+    "runningTools": "Processing prompt…",
+    "researching": "Researching…",
+    "readingDocument": "Reading the whole document…",
+    "research": {
+      "gathering": "Research: gathering emails…",
+      "reading": "Research: reading emails {{read}}/{{total}} (batch {{batch}}/{{batches}})…",
+      "condensing": "Research: merging notes {{batch}}/{{batches}}…",
+      "writing": "Research: writing the report from {{total}} emails…",
+      "remaining": " · ~{{time}} left"
+    },
+    "generating": "Generating…",
+    "cancel": "Cancel",
+    "cancelling": "Cancelling…"
+  },
+  "reasoning": {
+    "show": "Show reasoning",
+    "hide": "Hide reasoning",
+    "label": "Reasoning",
+    "trace": {
+      "arguments": "arguments",
+      "tool": "tool:",
+      "resultPreview": "result (preview)",
+      "failed": "· failed",
+      "devOnly": "· (prompt capture only in dev builds)",
+      "vectorFallback": "(vector fallback active)",
+      "route": "Route",
+      "workflow": "Flow",
+      "toolCallDetails": "Tool call details",
+      "retrievalDetail": "Retrieval detail",
+      "routeMode": {
+        "rag_first": "searches the mailbox first",
+        "tools_first": "no mailbox search first"
+      },
+      "routeDecidedBy": "decided by {{who}}",
+      "classifier": {
+        "heuristic": "a keyword rule",
+        "heuristic_followup": "the previous question (follow-up)",
+        "planner": "the query planner",
+        "forced": "a fixed setting",
+        "ambient": "the open email",
+        "llm": "the model"
+      },
+      "phase": {
+        "toolRound": "LLM · tool round {{n}}",
+        "planner": "LLM · planner",
+        "finalStream": "LLM · final stream",
+        "llmCall": "LLM call"
+      },
+      "step": {
+        "embedding": "Embedding",
+        "vectorSearch": "Vector search",
+        "ftsSearch": "FTS search",
+        "fetchMetadata": "Fetch metadata",
+        "threadExpansion": "Thread expansion",
+        "helpDocs": "GGSMails help",
+        "rag": "RAG retrieval",
+        "research": "Research"
+      },
+      "noCalls": "no calls",
+      "fallbackSkipped": "fallback (skipped)",
+      "categories": "categories",
+      "hits": "{{n}} hits",
+      "fused": "{{n}} fused",
+      "dedup": "dedup {{n}}",
+      "chars": "{{n}} chars",
+      "tokens": "{{n}} tokens",
+      "throughput": "{{rate}} tok/s",
+      "copy": "copy",
+      "copied": "copied",
+      "model": "model",
+      "input": "input",
+      "output": "output",
+      "toolCallsRequested": "{{n}} tool calls",
+      "prefill": "prefill {{latency}}",
+      "kvCacheHit": "KV cache {{cached}}/{{total}} tok ({{pct}}%)",
+      "kvCacheMiss": "KV cache 0/{{total}} tok (cold)",
+      "helpSections": "{{included}} of {{candidates}} guide sections",
+      "researchFailed": "{{n}} batches failed"
+    },
+    "flow": {
+      "researchOn": "Research mode",
+      "researchRead": "read {{read}} of {{planned}} emails in {{batches}} batches",
+      "researchFindings": "{{findings}} findings from {{relevant}} emails",
+      "researchStopped": "cancelled by the user",
+      "keywords": "keywords",
+      "findings": "{{n}} findings",
+      "kind": {
+        "router": "Router",
+        "planner": "Planner (LLM)",
+        "retrieval": "RAG retrieval",
+        "help": "GGSMails help",
+        "skill": "Skill",
+        "tool": "tool_call:",
+        "llmRound": "LLM round {{n}}",
+        "answer": "Answer (LLM)",
+        "llmCall": "LLM call",
+        "llmCallN": "LLM call {{n}}/{{total}}",
+        "documentPart": "Read document part {{n}}/{{total}}",
+        "budget": "Context budget"
+      },
+      "section": {
+        "prompt": "prompt",
+        "output": "output",
+        "details": "details"
+      },
+      "detail": {
+        "latency": "latency",
+        "prefill": "prefill",
+        "kvCache": "KV cache",
+        "cache": "cache",
+        "toolCalls": "tool calls",
+        "chars": "chars",
+        "hits": "hits",
+        "route": "route",
+        "reason": "reason",
+        "status": "status"
+      },
+      "budget": {
+        "window": "{{n}}-token window",
+        "overflow": "still did not fit (~{{n}} tokens)",
+        "cut": {
+          "historySources": "emails of {{n}} earlier questions left out",
+          "historyTurns": "{{n}} earlier messages left out",
+          "openThread": "open thread cut to {{n}} chars",
+          "sourceExcerpts": "excerpts cut to {{n}} chars per email",
+          "sourcesDropped": "{{n}} retrieved emails left out",
+          "toolResults": "{{n}} tool results cut by {{chars}} chars"
+        }
+      }
+    }
+  },
+  "sources": {
+    "title": "Sources",
+    "openEmail": "Open email",
+    "emailCount": "{{count}} sources",
+    "emailCountOne": "1 source",
+    "showInList_other": "Show {{count}} emails in list",
+    "showInList_many": "Show {{count}} emails in list",
+    "showInList_one": "Show in email list"
+  },
+  "citation": {
+    "label": "Citation {{n}}"
+  },
+  "errors": {
+    "noAiEnabled": "Enable AI to use chat",
+    "noAccountSelected": "Select an account first",
+    "loadFailed": "Could not load conversations"
+  },
+  "categoryDropdown": {
+    "searchLabel": "Search:",
+    "categoriesHeader": "Categories",
+    "title": "Which email categories to search",
+    "resetToPrimary": "Reset to Primary"
+  },
+  "intro": {
+    "title": "Chat with your emails",
+    "body": "Ask questions in natural language. The assistant retrieves the most relevant emails and grounds its answer in them, with clickable citations.",
+    "retrievalRestricted": "Retrieval is restricted to {{categories}}. Change the selection in the chat input dropdown."
+  },
+  "threadContext": {
+    "label": "Email thread context"
+  },
+  "panel": {
+    "title": "Chat",
+    "open": "Open chat panel",
+    "close": "Close chat panel",
+    "expand": "Open full chat view",
+    "resize": "Resize chat panel",
+    "conversationPicker": "Switch conversation",
+    "emptyHint": "Ask about the email you have open, anything in your inbox, or how to do something in GGSMails.",
+    "context": {
+      "using": "Using as context",
+      "remove": "Don't use this thread as context",
+      "restore": "Use the open thread as context",
+      "noSubject": "(no subject)",
+      "hint": "Answers are grounded in this thread only. Remove it to search your whole inbox.",
+      "otherAccount": {
+        "label": "This email is in {{email}}",
+        "hint": "Chat is answering from a different account, so it can't read this email. Switch to ask about it.",
+        "action": "Switch"
+      },
+      "hintDocument": "Answers use the text of this document. Remove it to ask about your inbox instead.",
+      "restoreDocument": "Use the open document as context"
+    },
+    "draft": {
+      "threadAndReply": "thread + your reply",
+      "reply": "your reply",
+      "newEmail": "new email",
+      "hint": "Answers use the draft you are writing. The chat never changes it: copy what you want into it.",
+      "restore": "Use the draft as context",
+      "research": "Research mode reads your mailbox: the chat does not see this draft."
+    },
+    "newChat": "New chat"
+  },
+  "conversations": {
+    "empty": "No conversations yet.",
+    "confirmDelete": "Confirm?",
+    "newChat": "New chat"
+  },
+  "unifiedScopeHint": "In All accounts view, chat searches {{email}} only",
+  "accountPicker": {
+    "label": "Account this chat searches",
+    "hint": "Chat answers from one account at a time. Switching starts a new conversation."
+  },
+  "research": {
+    "toggle": "Research",
+    "title": "Research mode: reads many more emails in batches and writes a detailed analysis. Slower — can take several minutes. Applies to the next message only.",
+    "hint": "Next message: in-depth analysis (slower)",
+    "estimating": "Counting the emails this research covers…",
+    "estimate": "This research will read {{emails}} emails in {{batches}} batches · about {{time}}",
+    "estimateNone": "No emails match this question — nothing to research.",
+    "estimateFailed": "Could not estimate this research: {{error}}",
+    "start": "Start research",
+    "cancel": "Cancel",
+    "stop": "Cancel research",
+    "stopping": "Cancelling…",
+    "filter": "Filter",
+    "byMeaning": "Gathered by meaning (no filter)",
+    "field": {
+      "from": "From",
+      "to": "To",
+      "with": "With",
+      "subject": "Subject",
+      "query": "Words",
+      "intent": "Type",
+      "topic": "Topic",
+      "since": "Since",
+      "until": "Until",
+      "unread": "Unread only"
+    },
+    "mode": {
+      "list": "Answer: a list of every match — no written report, faster",
+      "count": "Answer: the exact count and the list — no written report, faster",
+      "analysis": "Answer: a written report across every match"
+    },
+    "exit": {
+      "title": "Research in progress",
+      "body": "A chat research is still reading your emails. If you quit now it is lost and its answer stays empty.",
+      "keep": "Keep researching",
+      "quit": "Quit anyway"
+    },
+    "statusBar": "Chat: Research in progress… ({{step}})",
+    "matchesSoFar": "{{n}} matches so far — the latest:",
+    "threadEmails": "{{n}} emails"
+  }
+}

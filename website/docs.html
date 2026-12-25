@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Documentation — GGSMails</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>GGSMails</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="download.html">Download</a>
+        <a href="docs.html" class="active">Documentation</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="doc-prose">
+      <h1>GGSMails User Documentation</h1>
+      <p>Complete guide for installing GGSMails on Windows, connecting multiple Gmail accounts, organizing recruitment workflows, and keeping local data backed up.</p>
+
+      <h2 id="installation">1. Installation &amp; Setup</h2>
+      <ul>
+        <li><strong>Standalone Windows Installer:</strong> Run <code>GGSMails_0.7.0_x64-setup.exe</code>. No Python, Node.js, database setup, or environment variables are needed.</li>
+        <li><strong>Per-User Data Isolation:</strong> GGSMails installs in your Windows user profile (<code>%LOCALAPPDATA%\GGSMails</code>) and keeps its SQLite database and attachments in <code>%APPDATA%\com.emailops.app</code> (or a custom directory configured under <em>Settings → Data &amp; Backups</em>).</li>
+        <li><strong>5-Screen First Launch Wizard:</strong> Welcome → Connect Your Gmail Accounts → Import Email History (7d / 30d / 90d / 1y / All / Custom) → AI Classification → Recruitment Dashboard.</li>
+      </ul>
+
+      <h2 id="gmail-connection">2. Multiple Gmail Accounts &amp; Two-Way Sync</h2>
+      <ul>
+        <li>Click <strong>Email Accounts → Connect Gmail (OAuth 2.0)</strong> or use the top-right Account Switcher to add personal or Workspace Gmail accounts.</li>
+        <li>Actions performed inside GGSMails—reading, unread, starring, marking important, archiving, trashing, labeling, replying, and forwarding—synchronize with the exact originating Gmail account.</li>
+        <li>Click <strong>Rename</strong> on any account card to customize its sender display label, or <strong>Reconnect</strong> / <strong>Retry Sync</strong> if authorization or connectivity is interrupted.</li>
+      </ul>
+
+      <h2 id="recruitment">3. Recruitment Classification, Candidates &amp; Exports</h2>
+      <ul>
+        <li><strong>10 Recruitment Categories:</strong> Assessments, Interviews, Screening, Acknowledgement, Background Verification, Rejection, Offer Letter, Onboarding, Application Received, Other.</li>
+        <li><strong>Candidate Identification &amp; Profiles:</strong> Automatically extracts candidates and job requisitions without confusing HR/recruiters/ATS senders with candidates, deduplicates by normalized email across connected accounts, builds chronological email timelines, and supports manual editing, merging, splitting, and recruiter notes.</li>
+        <li><strong>Global Search &amp; Exports:</strong> Use the top Gmail-style search bar or its 15-field Advanced Search popover across all accounts, and export filtered candidate datasets to CSV or Excel (.xlsx).</li>
+      </ul>
+
+      <h2 id="backups">4. Backups, Restore &amp; Verified App Updates</h2>
+      <ul>
+        <li><strong>Backups &amp; Restore:</strong> Configure scheduled or manual local backups in <em>Settings → Data &amp; Backups</em>.</li>
+        <li><strong>Verified Updates:</strong> Check for new versions under <em>Settings → About</em>. GGSMails verifies every downloaded installer's SHA-256 checksum against the release manifest before revealing it.</li>
+      </ul>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>GGSMails Documentation — Mahesh7780</span>
+      <div class="nav-links">
+        <a href="download.html">Download</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="contact.html">Contact</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Download GGSMails v0.7.0 — Windows Installer</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>GGSMails</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="download.html" class="active">Download</a>
+        <a href="docs.html">Documentation</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="doc-prose">
+      <span class="badge">Latest Windows Release · v0.7.0</span>
+      <h1>Download GGSMails for Windows</h1>
+      <p>Standalone NSIS setup wizard for Windows 10 &amp; Windows 11 (64-bit). Every installation stores its own emails, candidates, and OAuth tokens independently on your PC.</p>
+
+      <table class="table" style="margin: 20px 0;">
+        <tbody>
+          <tr>
+            <th>Installer File</th>
+            <td><code>GGSMails_0.7.0_x64-setup.exe</code></td>
+          </tr>
+          <tr>
+            <th>Version</th>
+            <td><code>0.7.0</code></td>
+          </tr>
+          <tr>
+            <th>Release Date</th>
+            <td>2026-12-25</td>
+          </tr>
+          <tr>
+            <th>File Size</th>
+            <td>109.7 MiB (115,068,310 bytes)</td>
+          </tr>
+          <tr>
+            <th>System Requirements</th>
+            <td>Windows 10 or Windows 11 (64-bit x86_64), 4 GB RAM+ (8 GB+ recommended for local AI), 500 MB free disk</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="cta-row" style="margin: 24px 0;">
+        <a id="primary-download-btn" class="btn btn-primary" href="https://github.com/Mahesh7780/GGSMails/releases/download/v0.7.0/GGSMails_0.7.0_x64-setup.exe">Download GGSMails v0.7.0 (.exe)</a>
+        <a class="btn btn-secondary" href="https://github.com/Mahesh7780/GGSMails/releases">View GitHub Releases</a>
+        <a class="btn btn-secondary" href="docs.html#installation">Install Guide</a>
+      </div>
+
+      <p id="local-download-hint" style="display:none; font-size:0.86rem; color:#137333; background:#e6f4ea; padding:10px 14px; border-radius:10px;">
+        Local preview mode detected: the Download button above links directly to your local <code>release/GGSMails_0.7.0_x64-setup.exe</code> file. When hosted on Cloudflare Pages, it uses the GitHub Releases link cleanly.
+      </p>
+
+      <h3>SHA-256 Checksum</h3>
+      <div class="checksum-box">
+        <span id="sha256-value">aa406e8b8696e05db723f393abadd2535f23c6956808e440db757284d3600885</span>
+        <button type="button" class="btn btn-secondary" style="padding:6px 14px; font-size:0.8rem;" data-copy-target="sha256-value">Copy SHA-256</button>
+      </div>
+      <p style="font-size:0.88rem; color:#5f6368; margin-top:8px;">
+        Verify downloaded file in PowerShell: <code>Get-FileHash .\GGSMails_0.7.0_x64-setup.exe -Algorithm SHA256</code>
+      </p>
+
+      <h2>Installation, Upgrade &amp; Uninstall Instructions</h2>
+      <ul>
+        <li><strong>Install:</strong> Double-click <code>GGSMails_0.7.0_x64-setup.exe</code> and complete the wizard. Desktop and Start Menu shortcuts are added automatically.</li>
+        <li><strong>Upgrade:</strong> Run a newer installer over an existing GGSMails installation. All local SQLite databases, emails, and candidate records are preserved.</li>
+        <li><strong>Uninstall:</strong> Disconnect connected Gmail accounts inside <em>Email Accounts</em> first, then uninstall from Windows <em>Settings → Apps → Installed apps</em>.</li>
+      </ul>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>GGSMails v0.7.0 — Mahesh7780</span>
+      <div class="nav-links">
+        <a href="docs.html">Documentation</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="contact.html">Contact</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

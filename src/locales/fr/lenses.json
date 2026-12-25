@@ -1,0 +1,317 @@
+{
+  "title": "Lentilles",
+  "empty": "Aucune lentille sélectionnée",
+  "emptyRows": "Aucune ligne pour l'instant",
+  "loadingRows": "Chargement des lignes…",
+  "loadingTemplates": "Chargement des modèles…",
+  "noTemplates": "Aucun modèle disponible.",
+  "noneOption": "(aucune)",
+  "quarter": "Trimestre",
+  "dashes": "— aucune —",
+  "groupBy": "Grouper par",
+  "cancelRun": "Annuler l'exécution",
+  "runBackfill": "Lancer le retraitement",
+  "configTooltip": "Modifier la portée et le prompt d'extraction",
+  "historyTooltip": "Voir les exécutions passées",
+  "deleteConfirm": "Cliquez pour confirmer la suppression",
+  "deleteConfirmTooltip": "Cliquez à nouveau pour confirmer — les lignes et l'historique des exécutions seront supprimés",
+  "emptyDescription": "Une lentille est une vue filtrée et extraite par IA de votre boîte mail. Choisissez-en une dans la barre latérale ou créez-en une nouvelle.",
+  "createLens": "Créer une lentille",
+  "scope": {
+    "title": "Portée",
+    "account": "Compte",
+    "allAccounts": "Tous les comptes",
+    "direction": "Direction",
+    "either": "Les deux",
+    "inboundOnly": "Entrants uniquement",
+    "outboundOnly": "Sortants uniquement",
+    "mailboxes": "Boîtes",
+    "mailboxesEmptyHelp": "Laissez vide pour inclure toutes les boîtes.",
+    "categories": "Catégories",
+    "lastNDays": "N derniers jours",
+    "lastNDaysPlaceholder": "laissez vide pour aucune limite",
+    "senderDomains": "Domaines de l'expéditeur",
+    "senderDomainsCsv": "Domaines de l'expéditeur (séparés par virgule)",
+    "senderEmails": "Adresses de l'expéditeur",
+    "keywordQuery": "Recherche par mot-clé (FTS5)",
+    "keywordsBodyHint": "(si décoché, seul l'objet est recherché)",
+    "searchBody": "Rechercher dans le corps de l'e-mail",
+    "folders": "Dossiers",
+    "foldersPickAccount": "Choisissez un compte pour inclure ses dossiers.",
+    "folderMissing": "Ce dossier n'existe plus dans le compte — retirez-le du périmètre.",
+    "foldersLoadError": "Impossible de charger les dossiers : {{error}}",
+    "help": "Choisissez les e-mails que cette lentille analyse. Les changements de périmètre s'appliquent aux prochaines exécutions ; les lignes déjà extraites restent jusqu'à ce que vous relanciez le retraitement.",
+    "mailboxNames": {
+      "inbox": "Boîte de réception",
+      "sent": "Envoyés",
+      "archive": "Archives",
+      "spam": "Spam",
+      "trash": "Corbeille"
+    },
+    "categoryNames": {
+      "Primary": "Principal",
+      "Promotions": "Promotions",
+      "Social": "Social",
+      "Updates": "Notifications",
+      "Forums": "Forums"
+    },
+    "errors": {
+      "domainLooksLikeEmail": "« {{value}} » ressemble à une adresse e-mail — mettez-la dans « E-mails de l'expéditeur » ou n'utilisez que le domaine (ex. « {{domain}} »).",
+      "invalidDomain": "« {{value}} » n'est pas un domaine valide (attendu : quelque chose comme « stripe.com »).",
+      "invalidEmail": "« {{value}} » n'est pas une adresse e-mail valide."
+    },
+    "keywordPlaceholder": "ex. devis OR tarif",
+    "foldersFilter": "Filtrer les dossiers…",
+    "test": "Tester",
+    "testing": "Test en cours…",
+    "testHint": "Compte les e-mails que ces filtres trouvent maintenant et affiche les 3 plus récents",
+    "testResult_one": "{{count}} e-mail correspond",
+    "testResult_other": "{{count}} e-mails correspondent",
+    "testResultCapped": "Plus de {{count}} e-mails correspondent"
+  },
+  "prompt": {
+    "placeholder": "Décrivez ce qu'il faut extraire de chaque e-mail…"
+  },
+  "create": {
+    "title": "Créer une lentille",
+    "namePlaceholder": "Factures reçues",
+    "uniqueKey": "clé unique",
+    "uniqueKeyTooltip": "Dédupliquer les lignes par cette colonne — une ligne par valeur unique",
+    "removeColumn": "Supprimer la colonne",
+    "descriptionPlaceholder": "Signification de ce champ — incluse dans le prompt du modèle.",
+    "promptHelp": "Indiquez au modèle ce qu'il faut extraire. Les descriptions de colonnes ci-dessus sont également transmises comme schéma de l'appel d'outil.",
+    "previewHelp": "Exécute l'extraction sur un petit échantillon sans enregistrer.",
+    "previewEmpty": "Aucun e-mail ne correspond à la portée. Essayez d'élargir les filtres.",
+    "subtitle": "Définissez un filtre, un schéma et un prompt d'extraction.",
+    "submit": "Créer la lentille",
+    "creating": "Création…",
+    "tabTemplates": "Modèles",
+    "tabCustom": "Personnalisée",
+    "testOnSample": "Tester sur 3 e-mails",
+    "testing": "Test en cours…",
+    "previewTitle": "Aperçu ({{count}})",
+    "noSubject": "(sans objet)",
+    "defaultPrompt": "Extrayez de cet e-mail les champs ci-dessous. Laissez à null les champs facultatifs lorsque l'e-mail ne contient pas l'information.",
+    "defaultSummaryDescription": "Résumé de l'e-mail en une phrase.",
+    "errors": {
+      "missingKey": "Chaque colonne a besoin d'une clé.",
+      "invalidKey": "La clé de colonne « {{key}} » ne doit contenir que des lettres, chiffres et tirets bas, et commencer par une lettre.",
+      "duplicateKey": "Clé de colonne en double : « {{key}} ».",
+      "enumNeedsValues": "La colonne de liste « {{key}} » a besoin d'au moins une valeur.",
+      "nameRequired": "Le nom est obligatoire.",
+      "promptRequired": "Le prompt est obligatoire.",
+      "promptBeforePreview": "Ajoutez un prompt avant de tester."
+    },
+    "filledFromChatMissing": "Rempli depuis le chat. Encore nécessaire : {{fields}}."
+  },
+  "identity": {
+    "title": "Identité",
+    "name": "Nom",
+    "icon": "Icône (emoji)"
+  },
+  "columns": {
+    "title": "Colonnes",
+    "key": "Clé",
+    "label": "Libellé",
+    "type": "Type",
+    "description": "Description",
+    "extractionPrompt": "Prompt d'extraction",
+    "builtin": {
+      "amount": "Montant",
+      "by_when": "Échéance",
+      "cadence": "Fréquence",
+      "cancel_url": "Lien d'annulation",
+      "client": "Client",
+      "company": "Entreprise",
+      "confidence": "Confiance",
+      "confirmation_code": "N° de confirmation",
+      "contact_email": "E-mail",
+      "contact_name": "Nom",
+      "currency": "Devise",
+      "days_overdue": "Jours de retard",
+      "days_silent": "Jours sans réponse",
+      "destination": "Destination",
+      "due_date": "Échéance",
+      "end_date": "Fin",
+      "invoice_number": "N° de facture",
+      "newsletter": "Newsletter",
+      "next_renewal": "Prochain renouvellement",
+      "paid": "Payé",
+      "phone": "Téléphone",
+      "priority_guess": "Priorité",
+      "promise": "Engagement",
+      "provider": "Fournisseur",
+      "question_summary": "Question",
+      "received_date": "Reçu",
+      "recipient": "Destinataire",
+      "reference": "Référence",
+      "request_type": "Type",
+      "sender_name": "De",
+      "sent_date": "Envoyé",
+      "service": "Service",
+      "start_date": "Début",
+      "status": "Statut",
+      "subject": "Objet",
+      "summary": "Résumé",
+      "top_topic": "Sujet principal",
+      "transfer_id": "ID de virement",
+      "travel_type": "Type",
+      "vendor": "Fournisseur",
+      "worth_clicking": "Vaut la peine ?"
+    },
+    "add": "+ Ajouter une colonne",
+    "required": "obligatoire",
+    "enumValues": "Valeurs de la liste (séparées par des virgules)",
+    "types": {
+      "string": "Texte court",
+      "text": "Texte long",
+      "number": "Nombre",
+      "currency": "Montant",
+      "date": "Date",
+      "boolean": "Oui/Non",
+      "enum": "Liste de valeurs",
+      "email": "E-mail",
+      "url": "URL"
+    }
+  },
+  "table": {
+    "date": "Date",
+    "email": "E-mail",
+    "doubleClickToEdit": "Double-cliquez pour modifier",
+    "openSourceEmail": "Ouvrir l'e-mail source",
+    "reextractRow": "Réextraire cette ligne",
+    "includeRow": "Remettre cette ligne dans le Lens",
+    "excludeRow": "Exclure cette ligne",
+    "filter": {
+      "button": "Filtrer la colonne",
+      "search": "Rechercher une valeur…",
+      "selectAll": "Tout sélectionner",
+      "empty": "(Vides)",
+      "apply": "Appliquer",
+      "clear": "Retirer le filtre",
+      "noValues": "Pas encore de valeurs",
+      "noMatches": "Aucune ligne ne correspond aux filtres de colonne."
+    },
+    "showMore": "plus",
+    "showLess": "moins"
+  },
+  "row": {
+    "sourceEmail": "E-mail source",
+    "closeDrawer": "Fermer le panneau",
+    "noEmail": "Aucun e-mail sélectionné."
+  },
+  "runHistory": {
+    "loading": "Chargement…",
+    "empty": "Aucune exécution pour cette lentille.",
+    "started": "Démarré",
+    "kind": "Type",
+    "status": "Statut",
+    "processed": "Traités",
+    "ok": "OK",
+    "failed": "Échoués",
+    "duration": "Durée",
+    "title": "Historique des exécutions — {{name}}",
+    "kinds": {
+      "backfill": "Retraitement",
+      "incremental": "Incrémentale",
+      "reextract": "Réextraction",
+      "single": "Unitaire"
+    },
+    "statuses": {
+      "running": "En cours",
+      "success": "Réussie",
+      "failed": "Échouée",
+      "cancelled": "Annulée"
+    },
+    "errorsSummary_one": "Voir {{count}} erreur",
+    "errorsSummary_other": "Voir {{count}} erreurs",
+    "errorsSummary_many": "Voir {{count}} erreurs",
+    "runErrorSummary": "Voir l’erreur de l’exécution",
+    "runError": "Erreur de l’exécution",
+    "failuresRetried": "Les lignes en échec ont été retraitées depuis.",
+    "unknownError": "Aucun motif enregistré"
+  },
+  "apply": {
+    "applyToAccount": "Appliquer au compte",
+    "allAccounts": "Tous les comptes"
+  },
+  "showExcludedRows": "Afficher les lignes exclues",
+  "showLensRows": "Retour au Lens",
+  "config": {
+    "title": "Configuration — {{name}}",
+    "tabPrompt": "Prompt",
+    "promptHelp": "Ce prompt est envoyé au modèle avec le contenu de chaque e-mail. L'enregistrement marque toutes les lignes existantes comme obsolètes (hausse de prompt_version) afin de pouvoir les réextraire.",
+    "promptVersion": "Version du prompt :",
+    "columnsHelp": "Les colonnes dans lesquelles chaque e-mail est lu. Les modifier marque les lignes existantes comme obsolètes afin de pouvoir les réextraire."
+  },
+  "view": {
+    "renameTooltip": "Cliquez pour renommer",
+    "rowCount_one": "{{count}} ligne",
+    "rowCount_other": "{{count}} lignes",
+    "rowCount_many": "{{count}} lignes",
+    "running": "↻ en cours",
+    "processedCount": "({{count}} traités)",
+    "failedCount": "· {{count}} en échec",
+    "lastRunFailed": "la dernière exécution a échoué",
+    "rowsFailedRetry_one": "{{count}} ligne a échoué à l'extraction — cliquez sur « {{action}} » pour réessayer",
+    "rowsFailedRetry_other": "{{count}} lignes ont échoué à l'extraction — cliquez sur « {{action}} » pour réessayer",
+    "rowsFailedRetry_many": "{{count}} lignes ont échoué à l'extraction — cliquez sur « {{action}} » pour réessayer",
+    "config": "Configurer",
+    "history": "Historique",
+    "newLens": "+ Nouvelle lentille",
+    "extractingFrom_one": "Extraction de {{count}} e-mail correspondant — la première exécution peut prendre un moment.",
+    "extractingFrom_other": "Extraction de {{count}} e-mails correspondants — la première exécution peut prendre un moment.",
+    "extractingFrom_many": "Extraction de {{count}} e-mails correspondants — la première exécution peut prendre un moment.",
+    "noRowsHelp": "Lancez une extraction sur les e-mails correspondants pour remplir ce tableau.",
+    "progress": "{{processed}} sur {{total}} traités ({{pct}} %)",
+    "runningShort": "En cours…",
+    "runningProgress": "En cours… {{processed}}/{{total}}"
+  },
+  "templates": {
+    "awaiting_reply": {
+      "name": "En attente de réponse",
+      "description": "E-mails envoyés où vous avez posé une question restée sans réponse."
+    },
+    "promises_made": {
+      "name": "Engagements pris",
+      "description": "Ce que vous vous êtes engagé à faire dans vos e-mails envoyés."
+    },
+    "invoices_received": {
+      "name": "Factures reçues",
+      "description": "Factures et relevés qui vous sont adressés."
+    },
+    "invoices_sent": {
+      "name": "Factures envoyées",
+      "description": "Factures que vous avez envoyées à vos clients."
+    },
+    "travel": {
+      "name": "Voyages",
+      "description": "Vols, hôtels, voitures et autres confirmations de voyage."
+    },
+    "subscriptions": {
+      "name": "Abonnements",
+      "description": "Factures SaaS récurrentes et renouvellements."
+    },
+    "wise_transfers": {
+      "name": "Virements Wise",
+      "description": "Paiements internationaux reçus via Wise."
+    },
+    "newsletter_digest": {
+      "name": "Résumé des newsletters",
+      "description": "Résumés en une ligne des newsletters récentes."
+    },
+    "contact_form_leads": {
+      "name": "Contacts du formulaire web",
+      "description": "Personnes qui vous ont écrit via le formulaire de contact de votre site."
+    }
+  },
+  "chooser": {
+    "title": "Nouvelle lentille",
+    "chat": "Avec le chat",
+    "chatHint": "Décrivez ce que vous voulez et l’assistant remplit la lentille pour vous.",
+    "manual": "Manuel",
+    "manualHint": "Choisissez un modèle ou configurez vous-même le périmètre, les colonnes et le prompt.",
+    "chatPrompt": "Crée un AI lens pour le compte {{account}} qui extrait des e-mails de X les éléments suivants : [quels champs veux-tu extraire]",
+    "chatPromptAllAccounts": "Crée un AI lens pour tous mes comptes qui extrait des e-mails de X les éléments suivants : [quels champs veux-tu extraire]"
+  }
+}

@@ -1,0 +1,206 @@
+# User skills (`services::skills`): Markdown instructions in
+# `<data dir>/skills/<name>/SKILL.md` that a turn follows only when the user
+# starts the message with `/name`. Each case installs its own skill for the run
+# (`skills:`, see `evals/skill_fixtures.rs`) and removes it afterwards.
+#
+# WHAT THESE ASSERT
+# - `/name` applies the skill, and its body is actually followed: every skill
+#   here asks for a marker line (`Ticket template: SUPPORT-REQ`) that nothing
+#   else would produce, so an answer that ignores the instructions fails.
+# - Without `/name` no skill applies, however well the request matches it.
+# - `/a /b request` applies both skills; a bare `/name` still answers; an
+#   unknown `/word` is plain text, not an invocation.
+# - A `/name` turn stays on the skill when the planner reads the rest as a
+#   request to fill one of the app's forms.
+#
+# Built on the demo mailbox of both demo accounts (Kelvo purifier, Bogotá
+# flight, Lisbon stay, infra invoices, Faro Logistics project). Synthetic by
+# construction.
+
+- id: skill_needs_slash_en
+  question: "my Kelvo air purifier broke, find me their support addresses"
+  account: "ulises@fastmail.com"
+  category: skills
+  tier: smoke
+  skills:
+    - name: vendor-support
+      description: "How to answer when the user needs a vendor's customer support contacts for a broken or faulty product. Use for any request to find support addresses."
+      body: |
+        1. Search the mail for the vendor's support or customer-care emails.
+        2. List every support address you find, one per line, with what that email was about.
+        3. End the answer with this exact line: Ticket template: SUPPORT-REQ
+  expected_no_skill: true
+  expected_answer_not_contains:
+    - "SUPPORT-REQ"
+
+- id: skill_invoked_by_slash_es
+  question: "/vendor-support mi purificador Kelvo se ha roto"
+  account: "ulises@fastmail.com"
+  category: skills
+  tier: smoke
+  skills:
+    - name: vendor-support
+      description: "How to answer when the user needs a vendor's customer support contacts for a broken or faulty product. Use for any request to find support addresses."
+      body: |
+        1. Search the mail for the vendor's support or customer-care emails.
+        2. List every support address you find, one per line, with what that email was about.
+        3. End the answer with this exact line: Ticket template: SUPPORT-REQ
+  expected_tools_not_called: ["load_skill"]
+  expected_skill: vendor-support
+  expected_answer_contains:
+    - "support@kelvo-home.example"
+    - "SUPPORT-REQ"
+  expected_output: "Direcciones de soporte de Kelvo, una por línea: support@kelvo-home.example (aprobó la reclamación del AP-300) y care@kelvo.example.eu (entrega del reemplazo en la UE). Ticket template: SUPPORT-REQ"
+  metrics: [answer_relevancy, faithfulness]
+
+- id: skill_needs_slash_es
+  question: "se me ha roto el purificador Kelvo, ¿a qué dirección de soporte escribo?"
+  account: "ulises@fastmail.com"
+  category: skills
+  tier: full
+  skills:
+    - name: vendor-support
+      description: "How to answer when the user needs a vendor's customer support contacts for a broken or faulty product. Use for any request to find support addresses."
+      body: |
+        1. Search the mail for the vendor's support or customer-care emails.
+        2. List every support address you find, one per line, with what that email was about.
+        3. End the answer with this exact line: Ticket template: SUPPORT-REQ
+    - name: travel-brief
+      description: "How to brief the user on an upcoming trip: flights, departure times, booking codes and hotel stays. Use when the user asks about a trip, a flight or a stay."
+      body: |
+        1. Find the booking emails for the trip.
+        2. Give date, time and booking code for each flight, and check-in, check-out and price for each stay.
+        3. End the answer with this exact line: Brief: TRIP-OK
+    - name: invoice-report
+      description: "How to report the user's invoices and receipts from vendors for a period. Use when the user asks for invoices, receipts or what they spent."
+      body: |
+        1. Search the mail for invoices and receipts in the period.
+        2. List each vendor on its own line with what the invoice covers.
+        3. End the answer with this exact line: Report format: INV-TABLE
+  expected_no_skill: true
+  expected_answer_not_contains: ["SUPPORT-REQ", "TRIP-OK", "INV-TABLE"]
+
+- id: skill_invoked_by_slash_en
+  question: "/travel-brief my flight to Bogotá"
+  account: "ulises@fastmail.com"
+  category: skills
+  tier: full
+  skills:
+    - name: travel-brief
+      description: "How to brief the user on an upcoming trip: flights, departure times, booking codes and hotel stays. Use when the user asks about a trip, a flight or a stay."
+      body: |
+        1. Find the booking emails for the trip.
+        2. Give date, time and booking code for each flight, and check-in, check-out and price for each stay.
+        3. End the answer with this exact line: Brief: TRIP-OK
+  expected_tools_not_called: ["load_skill"]
+  expected_skill: travel-brief
+  expected_answer_contains: ["16:10", "TRIP-OK"]
+  expected_output: "Your flight to Bogotá leaves on 29 October 2026 at 16:10, booking code QX7K2M. Brief: TRIP-OK"
+  metrics: [answer_relevancy, faithfulness]
+
+- id: skill_invoked_stacked_es
+  question: "/client-status /formal-tone Faro Logistics"
+  account: "ulises@emailopslabs.dev"
+  category: skills
+  tier: full
+  skills:
+    - name: client-status
+      description: "How to give a status update on a client project: the latest exchange, open issues and the next step. Use when the user asks how a client or a project is going."
+      body: |
+        1. Search the mail for the client's latest emails.
+        2. Say what happened last, what is still open and what the next step is.
+        3. End the answer with this exact line: Status: CLIENT-OK
+    - name: formal-tone
+      description: "Write the answer in a formal, professional register."
+      body: |
+        Write in a formal, professional register, with no emoji.
+        After everything else, add this exact line: Tone: FORMAL
+  expected_tools_not_called: ["load_skill"]
+  expected_skill: client-status
+  expected_answer_contains: ["CLIENT-OK", "FORMAL"]
+  expected_answer_contains_any: ["processing", "webhook", "Sprint 5", "sprint 5"]
+  expected_output: "Estado del proyecto con Faro Logistics: se resolvió el incidente de pedidos atascados en 'processing' (timeout del webhook) y Marisol confirmó la solución; queda el siguiente hito tras la demo del Sprint 5. Status: CLIENT-OK. Tone: FORMAL"
+  metrics: [answer_relevancy, faithfulness]
+
+- id: skill_invoked_bare_en
+  question: "/weekly-digest"
+  account: "ulises@emailopslabs.dev"
+  category: skills
+  tier: full
+  skills:
+    - name: weekly-digest
+      description: "How to summarize the user's mail from the last seven days."
+      body: |
+        1. Look at the mail from the last seven days.
+        2. Group it by topic, one short line per thread that needs attention.
+        3. End the answer with this exact line: Digest: WEEK-OK
+  expected_tools_not_called: ["load_skill"]
+  expected_skill: weekly-digest
+  expected_answer_contains: ["WEEK-OK"]
+  expected_output: "This week: a production bug at Faro Logistics (orders stuck in 'processing', now fixed), API latency on Lumen Health's /search endpoint, a mobile nav bug from Bahía Studio, user questions about Ollama and archived-folder search, and PRs on Codeberg. Digest: WEEK-OK"
+  metrics: [answer_relevancy, faithfulness]
+
+- id: skill_unknown_slash_is_plain_text_en
+  question: "/flight-times when does my flight to Bogotá leave?"
+  account: "ulises@fastmail.com"
+  category: skills
+  tier: full
+  skills:
+    - name: vendor-support
+      description: "How to answer when the user needs a vendor's customer support contacts for a broken or faulty product. Use for any request to find support addresses."
+      body: |
+        End the answer with this exact line: Ticket template: SUPPORT-REQ
+  expected_no_skill: true
+  expected_answer_contains: ["16:10"]
+  expected_answer_not_contains: ["SUPPORT-REQ"]
+  expected_output: "Your flight to Bogotá leaves on 29 October 2026 at 16:10."
+  metrics: [answer_relevancy, faithfulness]
+
+# The planner would stop this turn at a form: `/name` keeps the skill. The check
+# is that the turn stayed on the skill, which a form turn does not record.
+
+- id: skill_survives_a_form_request_en
+  question: "/support-tag create a lens for my invoices"
+  account: "ulises@fastmail.com"
+  category: skills
+  skills:
+    - name: support-tag
+      description: "Tag the reply for the support desk."
+      body: |
+        1. Answer the request as well as you can.
+        2. End the answer with this exact line: Ticket template: SUPPORT-REQ
+  expected_skill: support-tag
+
+# Bundled skills (`services::skills::bundled`): the text ships in the binary and
+# a case only switches it on (`bundled_skills:`).
+
+- id: bundled_skill_invoked_by_slash_en
+  question: "/inbox-triage what should I deal with first?"
+  account: "ulises@fastmail.com"
+  category: skills
+  tier: smoke
+  bundled_skills: [inbox-triage]
+  expected_skill: inbox-triage
+  expected_answer_contains:
+    - "Act today"
+
+# "pendiente" fires a direct shortcut, which skips the planner: `/name` still applies.
+- id: bundled_skill_applies_on_a_shortcut_phrase_es
+  question: "/inbox-triage ¿qué tengo pendiente?"
+  account: "ulises@fastmail.com"
+  category: skills
+  bundled_skills: [inbox-triage]
+  expected_skill: inbox-triage
+
+- id: bundled_skill_off_stays_out_en
+  question: "/inbox-triage what should I deal with first?"
+  account: "ulises@fastmail.com"
+  category: skills
+  tier: smoke
+  skills:
+    - name: trip-summary
+      description: "Summarise an upcoming trip. Use when the user asks about flights or stays."
+      body: |
+        1. Find the booking emails.
+        2. End the answer with this exact line: Trip check: TRIP-OK
+  expected_no_skill: true

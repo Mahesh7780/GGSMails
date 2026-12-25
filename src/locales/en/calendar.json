@@ -1,0 +1,188 @@
+{
+  "title": "Calendar",
+  "today": "Today",
+  "previous": "Previous",
+  "next": "Next",
+  "refreshing": "Refreshing…",
+  "allDay": "All day",
+  "moreEvents": "+{{n}} more",
+  "noAccount": "Calendar integration is not enabled for any account. Turn it on in Settings → Calendar.",
+  "integrationDisabled": "Calendar is turned off for {{email}}.",
+  "enableCalendarButton": "Enable calendar",
+  "selectAccount": "Calendar account",
+  "allAccounts": "All accounts",
+  "syncError": "Calendar error: {{message}}",
+  "reauthNeeded": "GGSMails doesn't have permission to read this account's calendar yet. Sign in again to grant calendar access.",
+  "reauthNeededAccount": "{{email}} needs to be reconnected to show its calendar.",
+  "reauthButton": "Sign in again",
+  "reauthInProgress": "Waiting for Google/Microsoft…",
+  "viewModes": {
+    "month": "Month",
+    "week": "Week",
+    "day": "Day"
+  },
+  "create": {
+    "title": "New event",
+    "eventTitle": "Title",
+    "eventTitlePlaceholder": "Add a title",
+    "date": "Date",
+    "startTime": "Starts",
+    "endTime": "Ends",
+    "description": "Description",
+    "descriptionPlaceholder": "Add a description",
+    "invitees": "Invitees",
+    "inviteesPlaceholder": "Add invitees…",
+    "invalidEmail": "Enter a valid email address",
+    "recurrence": {
+      "label": "Repeats",
+      "none": "Does not repeat",
+      "daily": "Daily",
+      "weekly": "Weekly on {{weekday}}",
+      "weekdays": "Every weekday (Mon–Fri)",
+      "monthly": "Monthly",
+      "yearly": "Yearly"
+    },
+    "meetNote": "A Google Meet link will be added automatically.",
+    "createButton": "Create",
+    "creating": "Creating…",
+    "error": "Couldn't create the event: {{message}}",
+    "account": "Account",
+    "protonHint": "Proton Calendar has no API to create events from here. Its own form opens on this day; the event shows up here at the next feed refresh.",
+    "openProton": "Create in Proton Calendar"
+  },
+  "detail": {
+    "tentative": "Tentative",
+    "join": "Join meeting",
+    "openInProvider": "Open in provider calendar",
+    "location": "Location",
+    "organizer": "Organizer",
+    "attendees": "Attendees",
+    "description": "Description",
+    "attendeeStatus": {
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "tentative": "Tentative",
+      "needsAction": "No response yet",
+      "organizer": "Organizer"
+    },
+    "delete": "Delete",
+    "deleteConfirmTitle": "Delete this event?",
+    "deleteScope": {
+      "instance": "This event",
+      "following": "This and following events",
+      "all": "All events",
+      "allHint": "including past events"
+    },
+    "deleteButton": "Delete event",
+    "deleting": "Deleting…",
+    "notifyAttendees": "Notify attendees",
+    "cancellationMessage": "Add a note to the cancellation",
+    "cancellationMessagePlaceholder": "Optional message to attendees",
+    "googleCancellationHint": "Google sends its standard cancellation email to invitees.",
+    "deleteError": "Couldn't delete the event: {{message}}",
+    "account": "Account",
+    "mailOrganizer": "Write to the organizer",
+    "mailParticipants": "Write to all participants",
+    "yourResponse": "Your response",
+    "response": {
+      "accepted": "Yes",
+      "declined": "No",
+      "tentative": "Maybe"
+    },
+    "responseScope": {
+      "instance": "Only this event",
+      "series": "All events"
+    },
+    "responseError": "Couldn't send your response: {{message}}"
+  },
+  "reminder": {
+    "title": "Upcoming meeting",
+    "startsInMinutes": "Starts in {{minutes}} min",
+    "startsNow": "Starting now",
+    "join": "Join",
+    "dismiss": "Dismiss"
+  },
+  "invite": {
+    "noTitle": "(no title)",
+    "organizer": "Organizer: {{organizer}}",
+    "cancelled": "This meeting was cancelled",
+    "going": "Going?",
+    "yes": "Yes",
+    "no": "No",
+    "maybe": "Maybe",
+    "confirmed": {
+      "accepted": "You accepted this invitation.",
+      "declined": "You declined this invitation.",
+      "tentative": "You tentatively accepted this invitation."
+    },
+    "change": "Change",
+    "authError": "Couldn't send your response. Sign in to this account again to grant calendar access.",
+    "error": "Couldn't send your response: {{message}}",
+    "notYetInCalendar": "This invitation hasn't reached your calendar yet — try again in a moment.",
+    "addToCalendar": "Add to calendar",
+    "addedToCalendar": "Added to your calendar",
+    "alreadyInCalendar": "Already in your calendar",
+    "replyTo": "Your reply will be sent to {{address}}",
+    "replyToNotSender": "Your reply will be sent to {{address}}, who isn't the sender of this email",
+    "addError": "Couldn't add it to your calendar: {{message}}",
+    "replyNotSent": {
+      "imported": "Added to your calendar, but the organizer couldn't be notified. Answer again to retry.",
+      "removed": "Removed from your calendar, but the organizer couldn't be notified. Answer again to retry."
+    }
+  },
+  "calendars": {
+    "hideOne": "Hide {{name}}",
+    "showOne": "Show {{name}}"
+  },
+  "createInProton": "Opening Proton Calendar to create the event — pick the time and calendar there (the shared feed is read-only; changes show up here within a few hours).",
+  "panel": {
+    "title": "Agenda",
+    "open": "Open the calendar panel",
+    "close": "Close the calendar panel",
+    "openFull": "Open full calendar",
+    "setupTitle": "No calendar yet for this account",
+    "setupBody": "IMAP accounts show a calendar once you subscribe to a calendar feed (for Proton Calendar, its share-via-link URL) in Settings → Calendar.",
+    "setupButton": "Set up in Settings",
+    "addEvent": "New event on this day"
+  },
+  "import": {
+    "button": "Import .ics",
+    "title": "Import calendar file",
+    "account": "Import into",
+    "choose": "Choose file…",
+    "chooseAnother": "Choose another file",
+    "noFile": "Choose an .ics file to see what it contains.",
+    "loading": "Reading the file…",
+    "fileName": "File: {{name}}",
+    "empty": "The file has no events.",
+    "importN_one": "Import {{count}} event",
+    "importN_other": "Import {{count}} events",
+    "importing": "Importing…",
+    "error": "Couldn't import: {{message}}",
+    "status": {
+      "importable": "Will be imported",
+      "alreadyInCalendar": "Already in the calendar",
+      "unsupported": "Can't be imported"
+    },
+    "allDay": "All day",
+    "summary": {
+      "title": "Import finished",
+      "imported_one": "{{count}} event imported",
+      "imported_other": "{{count}} events imported",
+      "alreadyPresent": "Already in the calendar: {{count}}",
+      "unsupported": "Can't be imported: {{count}}",
+      "failed": "Failed: {{count}}"
+    },
+    "reason": {
+      "missingUidOrStart": "The event has no identifier or start time",
+      "cancelled": "The event is cancelled",
+      "outlookRecurrence": "Outlook can't repeat this way",
+      "outlookRdate": "Outlook doesn't support extra dates in a repeating event",
+      "outlookOrphanOverride": "A changed occurrence has no repeating event in this file",
+      "unsupportedRecurrence": "This repeat pattern isn't supported",
+      "invalidProperty": "The event has an invalid property",
+      "unknownTimezone": "The event uses an unknown time zone",
+      "lookupFailed": "Couldn't check whether it is already in the calendar"
+    }
+  }
+}
