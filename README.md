@@ -1,6 +1,6 @@
 # GGSMails
 
-**GGSMails (`v0.7.0`)** is a local-first Windows desktop email and AI-powered recruitment management application designed around a familiar Gmail Desktop interface.
+**GGSMails (`v0.7.1`)** is a local-first Windows desktop email and AI-powered recruitment management application designed around a familiar Gmail Desktop interface.
 
 - **Repository**: [https://github.com/Mahesh7780/GGSMails](https://github.com/Mahesh7780/GGSMails)
 - **Website (Cloudflare)**: [https://ggsmails.mahesh7780376316.workers.dev](https://ggsmails.mahesh7780376316.workers.dev)
@@ -11,24 +11,24 @@
 
 ## Download App (Windows)
 
-[![Download GGSMails v0.7.0](https://img.shields.io/badge/Download-GGSMails_v0.7.0_for_Windows-1a73e8?style=for-the-badge&logo=windows)](https://github.com/Mahesh7780/GGSMails/releases/download/v0.7.0/GGSMails_0.7.0_x64-setup.exe)
+[![Download GGSMails v0.7.1](https://img.shields.io/badge/Download-GGSMails_v0.7.1_for_Windows-1a73e8?style=for-the-badge&logo=windows)](https://github.com/Mahesh7780/GGSMails/releases/download/v0.7.1/GGSMails_0.7.1_x64-setup.exe)
 
 | Detail | Value |
 | --- | --- |
-| **Installer** | [GGSMails_0.7.0_x64-setup.exe](https://github.com/Mahesh7780/GGSMails/releases/download/v0.7.0/GGSMails_0.7.0_x64-setup.exe) |
-| **Version** | `v0.7.0` |
-| **File Size** | 109.7 MiB (`115,068,310` bytes) |
+| **Installer** | [GGSMails_0.7.1_x64-setup.exe](https://github.com/Mahesh7780/GGSMails/releases/download/v0.7.1/GGSMails_0.7.1_x64-setup.exe) |
+| **Version** | `v0.7.1` |
+| **File Size** | 98.2 MiB (`102,932,345` bytes) |
 | **Requirements** | Windows 10 or Windows 11 (64-bit), 4 GB+ RAM (8 GB+ recommended for local AI), 500 MB free disk |
-| **SHA-256** | `aa406e8b8696e05db723f393abadd2535f23c6956808e440db757284d3600885` |
+| **SHA-256** | `732756b4cd1aff6d51acbc439aa20dfe027e671d7f855c2341905e0429f9dfc7` |
 
 All releases are also available on the [Releases page](https://github.com/Mahesh7780/GGSMails/releases).
 
 ### Install & Verify
 
-1. Download [GGSMails_0.7.0_x64-setup.exe](https://github.com/Mahesh7780/GGSMails/releases/download/v0.7.0/GGSMails_0.7.0_x64-setup.exe) and double-click to run the setup wizard.
+1. Download [GGSMails_0.7.1_x64-setup.exe](https://github.com/Mahesh7780/GGSMails/releases/download/v0.7.1/GGSMails_0.7.1_x64-setup.exe) and double-click to run the setup wizard.
 2. *(Optional)* Verify the checksum in PowerShell:
    ```powershell
-   Get-FileHash .\GGSMails_0.7.0_x64-setup.exe -Algorithm SHA256
+   Get-FileHash .\GGSMails_0.7.1_x64-setup.exe -Algorithm SHA256
    ```
 
 ---

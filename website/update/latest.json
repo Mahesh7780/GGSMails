@@ -1,9 +1,9 @@
 {
-  "tag_name": "v0.7.0",
-  "html_url": "https://github.com/Mahesh7780/GGSMails/releases/tag/v0.7.0",
-  "windows_installer_url": "https://github.com/Mahesh7780/GGSMails/releases/download/v0.7.0/GGSMails_0.7.0_x64-setup.exe",
-  "windows_installer_sha256": "aa406e8b8696e05db723f393abadd2535f23c6956808e440db757284d3600885",
-  "release_notes": "GGSMails v0.7.0: Gmail Desktop UI, 5-screen onboarding wizard, multi-Gmail recruitment dashboard, local SQLite/DPAPI isolation, and SHA-256 verified updates.",
+  "tag_name": "v0.7.1",
+  "html_url": "https://github.com/Mahesh7780/GGSMails/releases/tag/v0.7.1",
+  "windows_installer_url": "https://github.com/Mahesh7780/GGSMails/releases/download/v0.7.1/GGSMails_0.7.1_x64-setup.exe",
+  "windows_installer_sha256": "732756b4cd1aff6d51acbc439aa20dfe027e671d7f855c2341905e0429f9dfc7",
+  "release_notes": "GGSMails 0.7.1 for Windows 10/11 (x64) — built with publisher Google OAuth and Cloudflare update endpoint.",
   "prerelease": false,
   "draft": false
 }
