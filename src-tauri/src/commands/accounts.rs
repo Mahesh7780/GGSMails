@@ -363,3 +363,81 @@ pub async fn get_available_categories(state: State<'_, AppState>, account_id: St
 pub async fn get_oauth_readiness() -> Result<crate::sync::oauth::OAuthReadiness, AppError> {
     Ok(crate::sync::oauth::check_oauth_readiness())
 }
+
+#[tauri::command]
+pub async fn get_connected_accounts_privacy_status(
+    state: State<'_, AppState>,
+) -> Result<Vec<services::accounts::AccountPrivacyStatus>, AppError> {
+    let db = state.db.clone();
+    let app_data_dir = state.app_data_dir.clone();
+    crate::commands::run_blocking(move || services::accounts::connected_accounts_privacy_status(&db, &app_data_dir))
+        .await
+}
+
+#[tauri::command]
+pub async fn disconnect_account(
+    state: State<'_, AppState>,
+    account_id: String,
+    revoke_at_provider: bool,
+) -> Result<services::accounts::DisconnectAccountResult, AppError> {
+    services::emails::request_sync_abort(&state.sync_abort_flags, &account_id);
+    state.scheduler.unwatch_account(&account_id);
+    let result = services::accounts::disconnect_account(&state.db, &account_id, revoke_at_provider).await?;
+    state.forget_account(&account_id);
+    Ok(result)
+}
+
+#[tauri::command]
+pub async fn clear_account_cache(
+    state: State<'_, AppState>,
+    account_id: String,
+) -> Result<services::accounts::ClearAccountCacheResult, AppError> {
+    let db = state.db.clone();
+    let app_data_dir = state.app_data_dir.clone();
+    crate::commands::run_blocking(move || services::accounts::clear_account_cache(&db, &account_id, &app_data_dir)).await
+}
+
+#[tauri::command]
+pub async fn delete_account_local_data(
+    state: State<'_, AppState>,
+    account_id: String,
+    remove_account_record: bool,
+) -> Result<services::accounts::DeleteAccountLocalDataResult, AppError> {
+    services::emails::request_sync_abort(&state.sync_abort_flags, &account_id);
+    if remove_account_record {
+        state.scheduler.unwatch_account(&account_id);
+        let db = state.db.clone();
+        let app_data_dir = state.app_data_dir.clone();
+        let remove_id = account_id.clone();
+        let (emails_deleted, attachments_deleted) = db.account_local_data_stats(&account_id)?;
+        let revocable = services::accounts::revocable_token_for_account(&state.db, &account_id);
+        crate::commands::run_blocking(move || services::accounts::remove_account(&db, &remove_id, &app_data_dir))
+            .await?;
+        state.forget_account(&account_id);
+        if let Some(token) = revocable {
+            services::accounts::revoke_removed_account_grant(&token).await;
+        }
+        crate::services::events::emit(
+            "recruitment-updated",
+            serde_json::json!({ "accountId": account_id, "removed": true }),
+        );
+        return Ok(services::accounts::DeleteAccountLocalDataResult {
+            account_id,
+            emails_deleted,
+            attachments_deleted,
+            bytes_cleared: 0,
+            account_record_removed: true,
+        });
+    }
+    let db = state.db.clone();
+    let app_data_dir = state.app_data_dir.clone();
+    let result = crate::commands::run_blocking(move || {
+        services::accounts::delete_account_local_data(&db, &account_id, &app_data_dir)
+    })
+    .await?;
+    crate::services::events::emit(
+        "recruitment-updated",
+        serde_json::json!({ "accountId": result.account_id, "localDataDeleted": true }),
+    );
+    Ok(result)
+}

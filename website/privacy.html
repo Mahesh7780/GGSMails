@@ -27,14 +27,16 @@
   <main class="container">
     <article class="doc-prose">
       <h1>Privacy Policy for GGSMails</h1>
-      <p><em>Effective Date: December 25, 2026</em></p>
+      <p><em>Effective Date: December 29, 2026</em></p>
       <p>
-        GGSMails is a standalone Windows desktop application for email and recruitment management published by <strong>Mahesh7780</strong>.
-        Each user downloads and installs GGSMails directly on their own Windows PC. There is no central GGSMails web portal or shared user database;
-        every installation maintains independent local storage and credentials.
+        GGSMails is a standalone Windows desktop application for multi-account Gmail management and recruitment email
+        organization published by <strong>Mahesh7780</strong>. Each user downloads and installs GGSMails directly on
+        their own Windows PC. There is no central GGSMails web portal or shared user database; every installation
+        maintains independent local storage and credentials.
       </p>
 
-      <h2>1. Gmail &amp; Google Calendar OAuth Permissions Requested</h2>
+      <h2>A. Information Accessed (Google OAuth Permissions)</h2>
+      <p>GGSMails requests only the scopes configured in its desktop application:</p>
       <table class="table">
         <thead>
           <tr><th>Google Scope</th><th>Information Accessed</th><th>Purpose in GGSMails</th></tr>
@@ -42,55 +44,87 @@
         <tbody>
           <tr>
             <td><code>https://www.googleapis.com/auth/gmail.modify</code></td>
-            <td>Message headers, subjects, senders, recipients, timestamps, labels, email bodies, attachments, and mailbox state.</td>
-            <td>Read and index mail locally, classify recruitment stages, extract candidate records, and sync user-initiated read/unread, star, archive, label, and Trash actions.</td>
+            <td>Gmail messages, sender and recipient details, email subjects, timestamps, labels, message metadata, email bodies, attachments, and drafts.</td>
+            <td>Read and index mail locally, search conversations, organize recruitment stages, and sync user-initiated read/unread, star, archive, label, draft, and Trash actions.</td>
           </tr>
           <tr>
             <td><code>https://www.googleapis.com/auth/gmail.send</code></td>
-            <td>Outbound emails you compose inside the desktop app.</td>
-            <td>Send new messages, replies, reply-all messages, and forwards directly from your authorized Gmail account when you click Send.</td>
+            <td>Outbound emails, replies, reply-all messages, and forwards composed by you.</td>
+            <td>Send messages directly from your authorized Gmail account when you explicitly click Send.</td>
+          </tr>
+          <tr>
+            <td><code>https://www.googleapis.com/auth/calendar.events</code></td>
+            <td>Google Calendar event details (title, time, attendees, location, RSVP state).</td>
+            <td>Display, create, update, and delete interview/meeting events and respond to email invites in the integrated calendar view.</td>
+          </tr>
+          <tr>
+            <td><code>https://www.googleapis.com/auth/calendar.calendarlist.readonly</code></td>
+            <td>List of your subscribed Google Calendars (names and colors only).</td>
+            <td>Show available calendars in the calendar view so you can toggle each calendar on or off.</td>
           </tr>
           <tr>
             <td><code>https://www.googleapis.com/auth/userinfo.email</code><br /><code>https://www.googleapis.com/auth/userinfo.profile</code></td>
-            <td>Your Google email address and profile display name.</td>
-            <td>Display and identify connected Gmail accounts inside the Account Switcher and Email Accounts view.</td>
-          </tr>
-          <tr>
-            <td><code>https://www.googleapis.com/auth/calendar.events</code><br /><code>https://www.googleapis.com/auth/calendar.calendarlist.readonly</code></td>
-            <td>Calendar list and calendar event details.</td>
-            <td>Display and create interview/meeting events inside the integrated calendar view.</td>
+            <td>Your Google account email address and basic profile display name.</td>
+            <td>Declared for account identification and labeling multiple connected Gmail accounts inside GGSMails.</td>
           </tr>
         </tbody>
       </table>
 
-      <h2>2. Candidate Extraction &amp; Local Storage</h2>
+      <h2>B. How Data Is Used</h2>
       <ul>
-        <li><strong>How Candidate Data Is Extracted:</strong> GGSMails parses email subjects, senders, bodies, and supported document attachment text on your device to identify candidates, companies, roles, and requisition IDs.</li>
-        <li><strong>Independent Local Database:</strong> Email data, candidate profiles, recruitment classifications, notes, audit logs, and downloaded attachments are stored locally inside your Windows profile folder (<code>%APPDATA%\com.emailops.app</code>, or a local folder you select) in SQLite files protected by OS user permissions. You may set an optional Argon2-hashed local app-lock password in Settings.</li>
-        <li><strong>OAuth Token Security:</strong> GGSMails never stores Gmail passwords. OAuth access and refresh tokens are encrypted via Windows Credential Manager (Windows DPAPI).</li>
-        <li><strong>Attachment Handling:</strong> Downloaded attachments reside on your local drive; GGSMails warns before opening executable/script/installer extensions and applies Windows Mark-of-the-Web zone identifiers.</li>
+        <li><strong>Multi-Account Gmail Management:</strong> Displays inboxes, conversations, search results, drafts, labels, and attachments for each connected Gmail account on your device.</li>
+        <li><strong>Recruitment Email Organization:</strong> Parses email subjects, senders, bodies, and supported document attachment text locally to categorize recruitment emails and organize candidate timelines and exports (CSV / Excel).</li>
+        <li><strong>Two-Way Mailbox Synchronization:</strong> Applies only actions you initiate (mark read/unread, star, archive, label changes, Trash, draft edits, sending/replying, and calendar event updates).</li>
       </ul>
 
-      <h2>3. External Connections &amp; Optional Third-Party Services</h2>
+      <h2>C. Data Sharing, Third-Party Services &amp; AI Disclosure</h2>
       <ul>
-        <li><strong>Email &amp; Calendar APIs:</strong> Your PC communicates directly with Google Gmail, OAuth, and Calendar APIs (and Microsoft Graph or user-configured IMAP/SMTP servers if you connect those accounts).</li>
-        <li><strong>Local AI &amp; Optional Remote AI:</strong> Embedded local AI runs in-process (GGUF models downloaded optionally from Hugging Face) or via local Ollama (<code>http://localhost:11434</code>). Only if you explicitly configure OpenRouter or a remote OpenAI-compatible server with an API key are prompts sent to that chosen service.</li>
-        <li><strong>Remote Email Images &amp; Update Checks:</strong> Remote HTML email images are blocked unless enabled by you; optional daily update checks fetch static release metadata containing zero user or email identifiers.</li>
+        <li><strong>No Sale or Advertising:</strong> GGSMails never sells, rents, or shares Google user data for advertising, analytics, or data brokerage.</li>
+        <li><strong>Direct Provider Communication:</strong> Your PC communicates directly over HTTPS with Google Gmail, OAuth, and Calendar APIs (and Microsoft Graph or user-configured IMAP/SMTP servers only if you add those accounts).</li>
+        <li><strong>Website &amp; Update Hosting:</strong> This static website and release update metadata (<code>latest.json</code>) are hosted on Cloudflare / GitHub Releases. Optional daily update checks fetch static version metadata containing zero user or email data.</li>
+        <li><strong>AI/ML Disclosure:</strong> GGSMails does <strong>not</strong> use Google user data to train generalized AI/ML models and does not send Gmail content to external AI services by default. Optional local AI processing runs in-process (GGUF models) or via local Ollama (<code>http://localhost:11434</code>). Remote AI providers (OpenRouter with <code>data_collection: &quot;deny&quot;</code> or a custom OpenAI-compatible server) are used <strong>only</strong> if you explicitly opt in and configure your own API key.</li>
+        <li><strong>Remote Email Images:</strong> Remote HTML email images are blocked by default unless explicitly allowed by you.</li>
       </ul>
 
-      <h2>4. Google API Services User Data Policy</h2>
+      <h2>D. Data Security</h2>
+      <ul>
+        <li><strong>OAuth Token Protection:</strong> GGSMails never stores Gmail passwords. In release builds, OAuth access and refresh tokens are encrypted by <strong>Windows Credential Manager (DPAPI)</strong>, zeroized from memory on drop, never displayed in the UI, and never written to application logs.</li>
+        <li><strong>OAuth 2.0 Security:</strong> Uses the system browser with <strong>PKCE (S256)</strong>, per-request CSRF <code>state</code> validation, and strict loopback redirect validation (<code>127.0.0.1</code>).</li>
+        <li><strong>Local Database Isolation:</strong> Email data, candidate profiles, recruitment classifications, notes, logs, and downloaded attachments are stored locally in your Windows user profile folder (<code>%APPDATA%\com.emailops.app</code>, or a folder you select) in SQLite files isolated per account ID and protected by OS user permissions. An optional Argon2-hashed app-lock password is available in <em>Settings → Privacy &amp; Security</em>.</li>
+        <li><strong>Network &amp; Rendering Security:</strong> All Google API traffic uses HTTPS/TLS. Email HTML is sanitized with DOMPurify and rendered inside a sandboxed iframe without same-origin privileges.</li>
+      </ul>
+
+      <h2>E. Data Retention</h2>
       <p>
-        GGSMails adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>,
-        including Limited Use: Gmail data is processed strictly for user-facing email and recruitment management inside your installation, is never sold or used for advertising, and is never used to train external generalized AI models.
+        GGSMails does not retain your data on any developer-operated server. All synced email metadata, cached
+        attachments, and recruitment records remain solely on your local computer until you clear cache, delete an
+        account&apos;s local data, uninstall the application, or delete local backups stored under
+        <em>Settings → Data &amp; Backups</em>.
       </p>
 
-      <h2>5. Retention, Backups &amp; Deletion</h2>
+      <h2>F. Data Deletion &amp; Account Disconnection</h2>
       <p>
-        Local backups are saved only to your disk under <em>Settings → Data &amp; Backups</em>. Disconnecting an account via <em>Email Accounts → Disconnect</em>
-        revokes the Google OAuth grant, deletes the credential from Windows Credential Manager, and removes that account's emails and orphaned candidate rows from your local database.
+        Under <em>Settings → Privacy &amp; Security → Connected Accounts</em>, GGSMails provides separate controls for
+        each account without affecting other connected accounts:
+      </p>
+      <ul>
+        <li><strong>Disconnect &amp; Revoke Access:</strong> Revokes GGSMails&apos; OAuth grant at Google (<code>https://oauth2.googleapis.com/revoke</code>), deletes locally stored credentials from Windows Credential Manager, and stops syncing. Locally stored emails are preserved unless you delete them separately.</li>
+        <li><strong>Clear Cache:</strong> Deletes downloaded attachment cache files and resets sync cursors for that account only, leaving stored emails and OAuth connection intact.</li>
+        <li><strong>Delete Local Data:</strong> Permanently removes locally stored emails, drafts, labels, attachments, sync logs, and orphaned recruitment records exclusively belonging to that account (with an optional setting to remove the account entry completely).</li>
+        <li><strong>External Revocation:</strong> You can also revoke GGSMails&apos; access anytime in your Google Account at <a href="https://myaccount.google.com/permissions">https://myaccount.google.com/permissions</a>.</li>
+      </ul>
+
+      <h2>Google API Services User Data Policy (Limited Use)</h2>
+      <p>
+        The use of information received from Google Workspace APIs will adhere to the Google API Services User Data
+        Policy, including the Limited Use requirements.
+      </p>
+      <p>
+        Learn more at the
+        <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>.
       </p>
 
-      <h2>6. Contact</h2>
+      <h2>G. Developer Contact</h2>
       <p>
         Publisher: <strong>Mahesh7780</strong><br />
         Support &amp; Privacy Email: <a href="mailto:mahesh7780376316@gmail.com">mahesh7780376316@gmail.com</a>

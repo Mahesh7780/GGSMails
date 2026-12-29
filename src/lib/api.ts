@@ -143,6 +143,65 @@ export async function getOAuthReadiness(): Promise<OAuthReadiness> {
   return invoke('get_oauth_readiness');
 }
 
+export interface AccountPrivacyStatus {
+  accountId: string;
+  email: string;
+  name: string;
+  provider: string;
+  enabled: boolean;
+  isDisconnected: boolean;
+  hasStoredCredentials: boolean;
+  canRevokeAtProvider: boolean;
+  emailCount: number;
+  attachmentCount: number;
+  cacheSizeBytes: number;
+}
+
+export interface DisconnectAccountResult {
+  accountId: string;
+  revokedAtProvider: boolean;
+  revocationError: string | null;
+  credentialsCleared: boolean;
+  localDataPreserved: boolean;
+  manualRevocationNotice: string | null;
+}
+
+export interface ClearAccountCacheResult {
+  accountId: string;
+  bytesCleared: number;
+  syncCursorsReset: boolean;
+}
+
+export interface DeleteAccountLocalDataResult {
+  accountId: string;
+  emailsDeleted: number;
+  attachmentsDeleted: number;
+  bytesCleared: number;
+  accountRecordRemoved: boolean;
+}
+
+export async function getConnectedAccountsPrivacyStatus(): Promise<AccountPrivacyStatus[]> {
+  return invoke('get_connected_accounts_privacy_status');
+}
+
+export async function disconnectAccount(
+  accountId: string,
+  revokeAtProvider: boolean,
+): Promise<DisconnectAccountResult> {
+  return invoke('disconnect_account', { accountId, revokeAtProvider });
+}
+
+export async function clearAccountCache(accountId: string): Promise<ClearAccountCacheResult> {
+  return invoke('clear_account_cache', { accountId });
+}
+
+export async function deleteAccountLocalData(
+  accountId: string,
+  removeAccountRecord: boolean,
+): Promise<DeleteAccountLocalDataResult> {
+  return invoke('delete_account_local_data', { accountId, removeAccountRecord });
+}
+
 // Account commands
 export async function addAccount(provider: 'gmail' | 'outlook', syncFromTimestamp?: number | null): Promise<Account> {
   return invoke('add_account', { provider, syncFromTimestamp });

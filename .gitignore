@@ -149,3 +149,8 @@ src-tauri/src/types/generated/
 
 # Swift Package Manager build output (created by Swift tooling run in the checkout)
 .build/
+
+# Verification demo local test profile and raw captures (may contain account data)
+verification/demo/test-profile/
+verification/demo/*.mp4
+verification/demo/_*

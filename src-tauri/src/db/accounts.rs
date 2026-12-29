@@ -186,10 +186,26 @@ impl Database {
         Ok(result)
     }
 
-    pub fn delete_account(&self, id: &str) -> Result<()> {
-        let mut conn = self.connection();
-        let tx = conn.transaction()?;
+    /// Returns `(email_count, attachment_count)` stored locally for `id`.
+    pub fn account_local_data_stats(&self, id: &str) -> Result<(i64, i64)> {
+        let conn = self.reader();
+        let email_count: i64 = conn.query_row(
+            "SELECT COUNT(*) FROM emails WHERE account_id = ?1",
+            params![id],
+            |r| r.get(0),
+        )?;
+        let attachment_count: i64 = conn.query_row(
+            "SELECT COUNT(*) FROM email_attachment_meta WHERE account_id = ?1",
+            params![id],
+            |r| r.get(0),
+        )?;
+        Ok((email_count, attachment_count))
+    }
 
+    /// Purge all locally stored email, draft, recruitment, label, and log rows
+    /// for `id` inside an existing transaction. Does NOT delete the `accounts`
+    /// row or stored credentials.
+    fn purge_account_local_data_in_tx(tx: &rusqlite::Transaction<'_>, id: &str) -> Result<()> {
         // vec0 virtual tables don't honor FOREIGN KEY ON DELETE CASCADE.
         // Clean their rows up *before* the parent rows go away, while
         // embedding_chunks / memory_fact_chunks still resolve.
@@ -207,21 +223,12 @@ impl Database {
             params![id],
         )?;
 
-        // Tables that reference accounts(id) without ON DELETE CASCADE must be
-        // cleaned up explicitly. Deleting `emails` cascades to email_bodies,
-        // email_extraction_status, embedding_chunks, email_tags, attachments,
-        // email_attachment_meta, chat_message_sources via FOREIGN KEYs on
-        // email_id.
         // `drafts` MUST go before `emails`: a reply draft's `drafts.email_id`
-        // references `emails(id)` with no ON DELETE action, so deleting the
-        // emails first raises FOREIGN KEY constraint failed and rolls the whole
-        // transaction back — the account becomes permanently undeletable.
+        // references `emails(id)` with no ON DELETE action.
         tx.execute("DELETE FROM drafts WHERE account_id = ?1", params![id])?;
 
         // Clean up recruitment applications & candidates associated exclusively
-        // with this account. Applications use ON DELETE SET NULL on account_id,
-        // and `candidates` has no account_id column, so leaving them for FK
-        // cascades alone would retain removed accounts' candidates in the UI.
+        // with this account.
         tx.execute(
             "DELETE FROM candidate_applications
              WHERE (
@@ -300,6 +307,33 @@ impl Database {
 
         tx.execute("DELETE FROM emails WHERE account_id = ?1", params![id])?;
         tx.execute("DELETE FROM sync_state WHERE account_id = ?1", params![id])?;
+        Ok(())
+    }
+
+    /// Delete locally stored email information, drafts, labels, attachments
+    /// metadata, recruitment links/orphaned candidates, and sync/audit logs for
+    /// `id` WITHOUT deleting the `accounts` record itself. Other connected
+    /// accounts remain untouched.
+    pub fn delete_account_local_data(&self, id: &str) -> Result<(i64, i64)> {
+        let (emails_before, attachments_before) = self.account_local_data_stats(id)?;
+        let mut conn = self.connection();
+        let tx = conn.transaction()?;
+        Self::purge_account_local_data_in_tx(&tx, id)?;
+        tx.execute("DELETE FROM sync_failed_emails WHERE account_id = ?1", params![id])?;
+        tx.execute("DELETE FROM thread_states WHERE account_id = ?1", params![id])?;
+        tx.execute("DELETE FROM email_attachment_meta WHERE account_id = ?1", params![id])?;
+        tx.execute("DELETE FROM attachments WHERE account_id = ?1", params![id])?;
+        tx.execute("DELETE FROM memory_facts WHERE account_id = ?1", params![id])?;
+        tx.execute("DELETE FROM chat_conversations WHERE account_id = ?1", params![id])?;
+        tx.commit()?;
+        Ok((emails_before, attachments_before))
+    }
+
+    pub fn delete_account(&self, id: &str) -> Result<()> {
+        let mut conn = self.connection();
+        let tx = conn.transaction()?;
+
+        Self::purge_account_local_data_in_tx(&tx, id)?;
 
         // Dev-mode credential stores have no FK; delete explicitly.
         tx.execute("DELETE FROM dev_tokens WHERE account_id = ?1", params![id])?;

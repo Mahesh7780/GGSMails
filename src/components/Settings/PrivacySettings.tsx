@@ -7,6 +7,8 @@ import { errorText } from '@/lib/errors';
 import { privacyPolicyUrl } from '@/lib/privacyPolicy';
 import { useLogStore } from '@/stores/logStore';
 import { useOverlay } from '@/stores/overlayStore';
+import { ConnectedAccountsPrivacySection } from './ConnectedAccountsPrivacySection';
+import { PrivacyDataUsageSection } from './PrivacyDataUsageSection';
 import { TrustedSendersSection } from './TrustedSendersSection';
 
 const MIN_MAIN_PASSWORD_CHARS = 6;
@@ -387,6 +389,10 @@ export function PrivacySettings() {
             </button>
           </div>
         </section>
+
+        <ConnectedAccountsPrivacySection />
+
+        <PrivacyDataUsageSection />
 
         {dialog && <PasswordDialog mode={dialog} onClose={() => setDialog(null)} onSuccess={handlePasswordSuccess} />}
       </div>

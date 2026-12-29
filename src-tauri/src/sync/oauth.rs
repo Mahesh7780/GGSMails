@@ -521,10 +521,19 @@ Content-Type: text/html; charset=utf-8
 "#
 }
 
+fn escape_html(input: &str) -> String {
+    input
+        .replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+        .replace('\'', "&#x27;")
+}
+
 fn error_response(message: &str) -> String {
     format!(
         "HTTP/1.1 400 Bad Request\r\nContent-Type: text/html; charset=utf-8\r\n\r\n<!DOCTYPE html><html><head><title>GGSMails — Sign-in Issue</title></head><body style=\"font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; text-align: center; padding-top: 64px; color: #1f1f1f; background: #f6f8fc;\"><div style=\"display:inline-block; background:#fff; padding:32px 40px; border-radius:16px; border:1px solid #e1e3e1; max-width:480px;\"><h1 style=\"margin:0 0 8px; font-size:20px; color:#c5221f;\">Authorization Could Not Complete</h1><p style=\"margin:0 0 8px; font-size:14px; color:#1f1f1f;\">{}</p><p style=\"margin:0; font-size:13px; color:#5f6368;\">You can close this window and return to GGSMails.</p></div></body></html>",
-        message
+        escape_html(message)
     )
 }
 

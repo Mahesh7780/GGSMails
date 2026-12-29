@@ -334,61 +334,362 @@ pub fn remove_account(db: &Arc<Database>, account_id: &str, app_data_dir: &std::
 
     // Delete attachment files from disk — strictly confined to a single
     // non-symlink subdirectory under `app_data_dir/attachments/`.
-    if is_safe_account_dir_segment(account_id) {
-        let attachments_root = app_data_dir.join("attachments");
-        let att_dir = attachments_root.join(account_id);
-        match std::fs::symlink_metadata(&att_dir) {
-            Ok(meta) if meta.file_type().is_symlink() => {
-                logger::log(
-                    "error",
-                    "account",
-                    format!("Refused to delete symlinked attachment directory for account {account_id}"),
-                );
-            }
-            Ok(_) => {
-                let confined = std::fs::canonicalize(&attachments_root)
-                    .ok()
-                    .zip(std::fs::canonicalize(&att_dir).ok())
-                    .filter(|(root, target)| target.starts_with(root) && target != root);
-                match confined {
-                    Some((_, target)) => {
-                        if let Err(e) = std::fs::remove_dir_all(&target) {
-                            logger::log(
-                                "error",
-                                "account",
-                                format!(
-                                    "Account removed, but deleting its attachment files at {} failed: {e}",
-                                    target.display()
-                                ),
-                            );
-                        }
-                    }
-                    None => {
+    let _ = remove_account_attachment_dir(app_data_dir, account_id);
+
+    Ok(())
+}
+
+/// Remove a confined, non-symlink per-account attachment directory.
+fn remove_account_attachment_dir(app_data_dir: &std::path::Path, account_id: &str) -> u64 {
+    if !is_safe_account_dir_segment(account_id) {
+        return 0;
+    }
+    let attachments_root = app_data_dir.join("attachments");
+    let att_dir = attachments_root.join(account_id);
+    match std::fs::symlink_metadata(&att_dir) {
+        Ok(meta) if meta.file_type().is_symlink() => {
+            logger::log(
+                "error",
+                "account",
+                format!("Refused to delete symlinked attachment directory for account {account_id}"),
+            );
+            0
+        }
+        Ok(_) => {
+            let confined = std::fs::canonicalize(&attachments_root)
+                .ok()
+                .zip(std::fs::canonicalize(&att_dir).ok())
+                .filter(|(root, target)| target.starts_with(root) && target != root);
+            match confined {
+                Some((_, target)) => {
+                    let bytes = directory_size_bytes(&target);
+                    if let Err(e) = std::fs::remove_dir_all(&target) {
                         logger::log(
                             "error",
                             "account",
-                            format!(
-                                "Refused to delete attachment directory outside attachments root for account {account_id}"
-                            ),
+                            format!("Deleting attachment files at {} failed: {e}", target.display()),
                         );
+                        return 0;
                     }
+                    bytes
+                }
+                None => {
+                    logger::log(
+                        "error",
+                        "account",
+                        format!(
+                            "Refused to delete attachment directory outside attachments root for account {account_id}"
+                        ),
+                    );
+                    0
                 }
             }
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-            Err(e) => {
-                logger::log(
-                    "error",
-                    "account",
-                    format!(
-                        "Account removed, but inspecting its attachment directory at {} failed: {e}",
-                        att_dir.display()
-                    ),
-                );
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => 0,
+        Err(e) => {
+            logger::log(
+                "error",
+                "account",
+                format!("Inspecting attachment directory at {} failed: {e}", att_dir.display()),
+            );
+            0
+        }
+    }
+}
+
+/// Best-effort recursive byte size for a confined directory (skips symlinks).
+fn directory_size_bytes(path: &std::path::Path) -> u64 {
+    let mut total: u64 = 0;
+    let Ok(entries) = std::fs::read_dir(path) else {
+        return 0;
+    };
+    for entry in entries.flatten() {
+        let Ok(meta) = entry.metadata() else { continue };
+        if meta.file_type().is_symlink() {
+            continue;
+        }
+        if meta.is_file() {
+            total = total.saturating_add(meta.len());
+        } else if meta.is_dir() {
+            total = total.saturating_add(directory_size_bytes(&entry.path()));
+        }
+    }
+    total
+}
+
+fn account_attachment_cache_bytes(app_data_dir: &std::path::Path, account_id: &str) -> u64 {
+    if !is_safe_account_dir_segment(account_id) {
+        return 0;
+    }
+    let attachments_root = app_data_dir.join("attachments");
+    let att_dir = attachments_root.join(account_id);
+    if !matches!(std::fs::symlink_metadata(&att_dir), Ok(meta) if !meta.file_type().is_symlink()) {
+        return 0;
+    }
+    let confined = std::fs::canonicalize(&attachments_root)
+        .ok()
+        .zip(std::fs::canonicalize(&att_dir).ok())
+        .filter(|(root, target)| target.starts_with(root) && target != root);
+    match confined {
+        Some((_, target)) => directory_size_bytes(&target),
+        None => 0,
+    }
+}
+
+/// Preference key marking an account as explicitly disconnected (credentials
+/// revoked/deleted while local emails may remain stored).
+pub fn account_disconnected_pref_key(account_id: &str) -> String {
+    format!("account_disconnected:{account_id}")
+}
+
+pub fn is_account_disconnected(db: &Arc<Database>, account_id: &str) -> bool {
+    db.get_preference(&account_disconnected_pref_key(account_id))
+        .ok()
+        .flatten()
+        .as_deref()
+        == Some("true")
+}
+
+/// Check whether credentials exist for an account without returning any secret.
+pub fn has_stored_credentials(account_id: &str, provider: &str) -> bool {
+    if provider == "imap" {
+        if use_dev_tokens() {
+            let db_ref = TOKEN_DB.read().unwrap_or_else(PoisonError::into_inner);
+            return db_ref
+                .as_ref()
+                .and_then(|db| db.get_dev_imap_creds(account_id).ok().flatten())
+                .is_some();
+        }
+        return super::secrets_vault::get(IMAP_KEYRING_PREFIX, account_id)
+            .ok()
+            .flatten()
+            .is_some();
+    }
+    get_tokens(account_id).is_ok()
+}
+
+#[derive(Debug, Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AccountPrivacyStatus {
+    pub account_id: String,
+    pub email: String,
+    pub name: String,
+    pub provider: String,
+    pub enabled: bool,
+    pub is_disconnected: bool,
+    pub has_stored_credentials: bool,
+    pub can_revoke_at_provider: bool,
+    pub email_count: i64,
+    pub attachment_count: i64,
+    pub cache_size_bytes: u64,
+}
+
+#[derive(Debug, Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DisconnectAccountResult {
+    pub account_id: String,
+    pub revoked_at_provider: bool,
+    pub revocation_error: Option<String>,
+    pub credentials_cleared: bool,
+    pub local_data_preserved: bool,
+    pub manual_revocation_notice: Option<String>,
+}
+
+#[derive(Debug, Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ClearAccountCacheResult {
+    pub account_id: String,
+    pub bytes_cleared: u64,
+    pub sync_cursors_reset: bool,
+}
+
+#[derive(Debug, Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DeleteAccountLocalDataResult {
+    pub account_id: String,
+    pub emails_deleted: i64,
+    pub attachments_deleted: i64,
+    pub bytes_cleared: u64,
+    pub account_record_removed: bool,
+}
+
+/// Safe privacy overview for every account. Never includes tokens, passwords,
+/// or email bodies.
+pub fn connected_accounts_privacy_status(
+    db: &Arc<Database>,
+    app_data_dir: &std::path::Path,
+) -> Result<Vec<AccountPrivacyStatus>> {
+    let accounts = db.list_accounts()?;
+    let mut statuses = Vec::with_capacity(accounts.len());
+    for account in accounts {
+        let (email_count, attachment_count) = db.account_local_data_stats(&account.id)?;
+        let cache_size_bytes = account_attachment_cache_bytes(app_data_dir, &account.id);
+        let is_disconnected = is_account_disconnected(db, &account.id);
+        let has_creds = has_stored_credentials(&account.id, &account.provider);
+        statuses.push(AccountPrivacyStatus {
+            can_revoke_at_provider: account.provider == "gmail",
+            has_stored_credentials: has_creds,
+            is_disconnected,
+            email_count,
+            attachment_count,
+            cache_size_bytes,
+            account_id: account.id,
+            email: account.email,
+            name: account.name,
+            provider: account.provider,
+            enabled: account.enabled,
+        });
+    }
+    Ok(statuses)
+}
+
+/// Clear only transient cache data for `account_id`: downloaded attachment
+/// files on disk and sync cursor/backfill cache preference keys. Keeps stored
+/// emails, recruitment records, and credentials intact.
+pub fn clear_account_cache(
+    db: &Arc<Database>,
+    account_id: &str,
+    app_data_dir: &std::path::Path,
+) -> Result<ClearAccountCacheResult> {
+    if db.get_account(account_id)?.is_none() {
+        return Err(AppError::NotFound(format!("Account {account_id} not found")));
+    }
+    let bytes_cleared = remove_account_attachment_dir(app_data_dir, account_id);
+    let cache_keys = [
+        crate::services::emails::state_refresh_last_key(account_id),
+        crate::services::emails::history_cursor_key(account_id),
+        crate::services::emails::backfill_done_key(account_id),
+        crate::services::emails::draft_attachments_pulled_key(account_id),
+        format!("extra_mailbox_backfill_reset_pending:{account_id}"),
+        format!("spam_reconcile_last:{account_id}"),
+        format!("spam_reconcile_gone:{account_id}"),
+    ];
+    for key in &cache_keys {
+        let _ = db.delete_preference(key);
+    }
+    let _ = db.delete_preferences_with_prefix(&format!("extra_mailbox_backfill_cursor:{account_id}:"));
+    logger::log(
+        "info",
+        "account",
+        format!("Cleared local cache ({bytes_cleared} bytes) for account {account_id}"),
+    );
+    Ok(ClearAccountCacheResult {
+        account_id: account_id.to_string(),
+        bytes_cleared,
+        sync_cursors_reset: true,
+    })
+}
+
+/// Disconnect an account WITHOUT deleting locally stored emails:
+/// revokes the Google OAuth grant (when supported and requested), clears
+/// locally stored credentials from the OS credential store and memory cache,
+/// disables background sync, and marks the account disconnected.
+pub async fn disconnect_account(
+    db: &Arc<Database>,
+    account_id: &str,
+    revoke_at_provider: bool,
+) -> Result<DisconnectAccountResult> {
+    let account = db
+        .get_account(account_id)?
+        .ok_or_else(|| AppError::NotFound(format!("Account {account_id} not found")))?;
+    let is_imap = account.provider == "imap";
+
+    let mut revoked_at_provider = false;
+    let mut revocation_error: Option<String> = None;
+
+    if revoke_at_provider && account.provider == "gmail" {
+        if let Some(token) = revocable_token_for_account(db, account_id) {
+            match oauth::revoke_token(oauth::GMAIL_REVOKE_URL, &token).await {
+                Ok(()) => {
+                    revoked_at_provider = true;
+                    logger::log("success", "account", "Revoked GGSMails' access at Google".to_string());
+                }
+                Err(e) => {
+                    let msg = format!(
+                        "Could not revoke Google access automatically ({e}). You can revoke it manually at https://myaccount.google.com/permissions"
+                    );
+                    logger::log("warn", "account", msg.clone());
+                    revocation_error = Some(msg);
+                }
             }
         }
     }
 
-    Ok(())
+    let cred_result = if is_imap {
+        delete_imap_credentials(account_id)
+    } else {
+        delete_tokens(account_id)
+    };
+    let credentials_cleared = cred_result.is_ok();
+    if let Err(e) = cred_result {
+        logger::log(
+            "error",
+            "account",
+            format!("Failed to clear stored credentials while disconnecting account {account_id}: {e}"),
+        );
+    }
+
+    db.update_account_enabled(account_id, false)?;
+    db.set_preference(&account_disconnected_pref_key(account_id), "true")?;
+    crate::services::sync_error_dedup::clear_sync_error_dedup(account_id);
+
+    Ok(DisconnectAccountResult {
+        account_id: account_id.to_string(),
+        revoked_at_provider,
+        revocation_error,
+        credentials_cleared,
+        local_data_preserved: true,
+        manual_revocation_notice: manual_revocation_notice(&account.provider),
+    })
+}
+
+/// Delete locally stored email information, drafts, labels, attachment files,
+/// recruitment links/orphaned candidates, and sync/audit logs for `account_id`
+/// ONLY. Keeps the account record (disconnected if credentials are cleared) and
+/// never touches other connected accounts.
+pub fn delete_account_local_data(
+    db: &Arc<Database>,
+    account_id: &str,
+    app_data_dir: &std::path::Path,
+) -> Result<DeleteAccountLocalDataResult> {
+    if db.get_account(account_id)?.is_none() {
+        return Err(AppError::NotFound(format!("Account {account_id} not found")));
+    }
+    let (emails_deleted, attachments_deleted) = db.delete_account_local_data(account_id)?;
+    let bytes_cleared = remove_account_attachment_dir(app_data_dir, account_id);
+
+    // Clear sync cursors so a future reconnection does a clean sync.
+    let (_, prefixes) = account_pref_keys(account_id);
+    for key in [
+        crate::services::emails::state_refresh_last_key(account_id),
+        crate::services::emails::history_cursor_key(account_id),
+        crate::services::emails::backfill_done_key(account_id),
+        crate::services::emails::draft_attachments_pulled_key(account_id),
+        crate::services::dashboard::server_total_pref_key(account_id),
+        format!("extra_mailbox_backfill_reset_pending:{account_id}"),
+        format!("spam_reconcile_last:{account_id}"),
+        format!("spam_reconcile_gone:{account_id}"),
+    ] {
+        let _ = db.delete_preference(&key);
+    }
+    for prefix in &prefixes {
+        let _ = db.delete_preferences_with_prefix(prefix);
+    }
+
+    logger::log(
+        "info",
+        "account",
+        format!(
+            "Deleted local data for account {account_id} ({emails_deleted} emails, {attachments_deleted} attachments, {bytes_cleared} bytes)"
+        ),
+    );
+    Ok(DeleteAccountLocalDataResult {
+        account_id: account_id.to_string(),
+        emails_deleted,
+        attachments_deleted,
+        bytes_cleared,
+        account_record_removed: false,
+    })
 }
 
 /// Every `user_preferences` key the app scopes to one account, as
@@ -399,6 +700,7 @@ pub fn remove_account(db: &Arc<Database>, account_id: &str, app_data_dir: &std::
 fn account_pref_keys(account_id: &str) -> (Vec<String>, Vec<String>) {
     let exact = vec![
         format!("account_settings:{account_id}"),
+        account_disconnected_pref_key(account_id),
         crate::db::calendar::calendar_enabled_pref_key(account_id),
         format!("send_as_name_checked:{account_id}"),
         format!("embeddings_categories:{account_id}"),
@@ -460,29 +762,29 @@ pub fn revocable_token_for_account(db: &Arc<Database>, account_id: &str) -> Opti
 /// is already gone locally, so a failure is logged with the manual fallback.
 pub async fn revoke_removed_account_grant(token: &str) {
     match oauth::revoke_token(oauth::GMAIL_REVOKE_URL, token).await {
-        Ok(()) => logger::log("success", "account", "Revoked EmailOps' access at Google".to_string()),
+        Ok(()) => logger::log("success", "account", "Revoked GGSMails' access at Google".to_string()),
         Err(e) => logger::log(
             "error",
             "account",
             format!(
-                "Account removed, but revoking EmailOps' access at Google failed ({e}). \
+                "Account removed, but revoking GGSMails' access at Google failed ({e}). \
                  Remove it at https://myaccount.google.com/permissions"
             ),
         ),
     }
 }
 
-/// What to tell the user after removing an account whose grant EmailOps
+/// What to tell the user after removing an account whose grant GGSMails
 /// cannot revoke itself. Microsoft has no per-application revocation: its only
 /// API, `revokeSignInSessions`, signs the user out of every app and device,
 /// which is far more than removing one account here should do. So for Outlook
-/// the user is pointed at the pages where they remove EmailOps' access.
+/// the user is pointed at the pages where they remove GGSMails' access.
 /// `None` for Gmail (revoked through Google's endpoint) and IMAP (no grant).
 pub fn manual_revocation_notice(provider: &str) -> Option<String> {
     match provider {
         "outlook" => Some(
-            "Account removed from EmailOps. Microsoft does not let an app revoke its own access, so remove \
-             EmailOps from your Microsoft account yourself: https://account.live.com/consent/Manage \
+            "Account removed from GGSMails. Microsoft does not let an app revoke its own access, so remove \
+             GGSMails from your Microsoft account yourself: https://account.live.com/consent/Manage \
              (personal accounts) or https://myapps.microsoft.com (work or school accounts)."
                 .to_string(),
         ),
@@ -533,6 +835,8 @@ pub async fn reauthenticate_account(db: &Arc<Database>, account_id: &str) -> Res
 
     // Store new tokens
     store_tokens(account_id, &tokens)?;
+    let _ = db.delete_preference(&account_disconnected_pref_key(account_id));
+    let _ = db.update_account_enabled(account_id, true);
 
     // Drop the scheduler's dedup state so the next auto-sync tick reports
     // again from scratch — the user has just taken action and a stale dedup
@@ -547,6 +851,11 @@ pub fn reorder_accounts(db: &Arc<Database>, account_ids: &[String]) -> Result<()
 }
 
 pub fn set_account_enabled(db: &Arc<Database>, account_id: &str, enabled: bool) -> Result<()> {
+    if enabled && is_account_disconnected(db, account_id) {
+        return Err(AppError::InvalidInput(
+            "This account is disconnected. Reconnect it via OAuth sign-in before enabling sync.".to_string(),
+        ));
+    }
     db.update_account_enabled(account_id, enabled)
 }
 
@@ -2574,5 +2883,92 @@ mod tests {
         save_account_settings(&db, "acc-g", &gmail_settings(&["primary", "updates"])).expect("save");
 
         assert_eq!(db.get_preference(GAP_REPAIR_KEY).expect("read"), None);
+    }
+
+    #[tokio::test]
+    async fn disconnect_preserves_local_emails_and_isolates_other_accounts() {
+        let _guard = crate::services::events::seam_test_lock();
+        let db = Arc::new(Database::new_for_testing().expect("db"));
+        bind_credential_db(&db);
+        db.seed_test_account("acc-a");
+        db.seed_test_account("acc-b");
+        {
+            let conn = db.connection();
+            conn.execute(
+                "INSERT INTO emails (id, account_id, thread_id, subject, sender, sender_email, sender_domain, recipients_json, cc_json, snippet, timestamp, is_read, category, mailbox, created_at)
+                 VALUES ('e-a', 'acc-a', 'e-a', 'Sub A', 'A', 'a@test.com', 'test.com', '[]', '[]', '', 1000, 1, 'primary', 'inbox', 1000),
+                        ('e-b', 'acc-b', 'e-b', 'Sub B', 'B', 'b@test.com', 'test.com', '[]', '[]', '', 1000, 1, 'primary', 'inbox', 1000)",
+                [],
+            )
+            .unwrap();
+        }
+        let tokens_a = OAuthTokens {
+            access_token: "tok-a".into(),
+            refresh_token: Some("ref-a".into()),
+            expires_at: None,
+        };
+        let tokens_b = OAuthTokens {
+            access_token: "tok-b".into(),
+            refresh_token: Some("ref-b".into()),
+            expires_at: None,
+        };
+        store_tokens("acc-a", &tokens_a).unwrap();
+        store_tokens("acc-b", &tokens_b).unwrap();
+
+        let res = disconnect_account(&db, "acc-a", false).await.unwrap();
+        assert!(res.credentials_cleared);
+        assert!(res.local_data_preserved);
+        assert!(is_account_disconnected(&db, "acc-a"));
+        assert!(!is_account_disconnected(&db, "acc-b"));
+        assert!(get_tokens("acc-a").is_err(), "disconnected account credentials must be cleared");
+        assert!(get_tokens("acc-b").is_ok(), "other account credentials must stay intact");
+        assert!(!db.get_account("acc-a").unwrap().unwrap().enabled);
+        assert!(db.get_account("acc-b").unwrap().unwrap().enabled);
+        assert_eq!(db.account_local_data_stats("acc-a").unwrap().0, 1, "local emails preserved");
+        assert_eq!(db.account_local_data_stats("acc-b").unwrap().0, 1);
+        assert!(set_account_enabled(&db, "acc-a", true).is_err());
+
+        // Cleanup global cache entries for test isolation.
+        let _ = delete_tokens("acc-b");
+    }
+
+    #[test]
+    fn clear_cache_and_delete_local_data_isolate_accounts() {
+        let db = Arc::new(Database::new_for_testing().expect("db"));
+        let tmp = tempfile::tempdir().unwrap();
+        db.seed_test_account("acc-1");
+        db.seed_test_account("acc-2");
+        {
+            let conn = db.connection();
+            conn.execute(
+                "INSERT INTO emails (id, account_id, thread_id, subject, sender, sender_email, sender_domain, recipients_json, cc_json, snippet, timestamp, is_read, category, mailbox, created_at)
+                 VALUES ('m1', 'acc-1', 'm1', 'S1', 'A', 'a@t.com', 't.com', '[]', '[]', '', 1000, 1, 'primary', 'inbox', 1000),
+                        ('m2', 'acc-2', 'm2', 'S2', 'B', 'b@t.com', 't.com', '[]', '[]', '', 1000, 1, 'primary', 'inbox', 1000)",
+                [],
+            )
+            .unwrap();
+        }
+        let dir1 = tmp.path().join("attachments").join("acc-1");
+        let dir2 = tmp.path().join("attachments").join("acc-2");
+        std::fs::create_dir_all(&dir1).unwrap();
+        std::fs::create_dir_all(&dir2).unwrap();
+        std::fs::write(dir1.join("a.pdf"), b"12345").unwrap();
+        std::fs::write(dir2.join("b.pdf"), b"123456").unwrap();
+
+        let cleared = clear_account_cache(&db, "acc-1", tmp.path()).unwrap();
+        assert_eq!(cleared.bytes_cleared, 5);
+        assert!(!dir1.exists());
+        assert!(dir2.exists());
+        assert_eq!(db.account_local_data_stats("acc-1").unwrap().0, 1, "clear cache keeps emails");
+
+        std::fs::create_dir_all(&dir1).unwrap();
+        std::fs::write(dir1.join("c.pdf"), b"abc").unwrap();
+        let deleted = delete_account_local_data(&db, "acc-1", tmp.path()).unwrap();
+        assert_eq!(deleted.emails_deleted, 1);
+        assert_eq!(deleted.bytes_cleared, 3);
+        assert!(!deleted.account_record_removed);
+        assert_eq!(db.account_local_data_stats("acc-1").unwrap().0, 0);
+        assert_eq!(db.account_local_data_stats("acc-2").unwrap().0, 1);
+        assert!(dir2.exists());
     }
 }
